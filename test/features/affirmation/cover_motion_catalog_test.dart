@@ -8,15 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _assetFolder = 'assets/images/affirmation/motion/subjects';
 const _specialized = {
+  'vhbT71sWOrtPb09BCGJf', // Walking shoes
   '3qnA0Pc1xSUyJ4FieLzR', // Clay mold and casting
   '2RIYK845VuQLc9nY5BRI', // Weighted ribbon
   'i5x8b2lu1nOvj0VPF8zi', // Linked stones
   'be-kinder', // Rose in the mirror
+  'Xe0Urlp7kqRChzBxz5Ym', // Pencil and paper
+  'km6gqT17HfO35Q4t0WQo', // Water bowl
   '5UgabJFV5M2TiptnhZMm', // Door
   '9Mvd1yeBUDmiLPRdJ1mv', // Ribbon
   'EG8DuZL1V6idVvW0jp4B', // Crane
   'aivVFq7TD00qsfLg4VzX', // Plate
-  'Xe0Urlp7kqRChzBxz5Ym', // Writing pencil
   'choose-yourself', // Compass
   'Uy6niGFiHzHBHFQWORlQ', // Course compass
   'NyNDyj8u1W9FPs9mqEJh', // Restored orb
@@ -27,7 +29,7 @@ String _asset(String id) => '$_assetFolder/cover-$id.webp';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('every transparent cover is assigned an animation', () async {
+  test('every transparent cover has a rendering path', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     const prefix = '$_assetFolder/cover-';
     final subjects = {
@@ -36,7 +38,7 @@ void main() {
           asset.substring(prefix.length, asset.length - '.webp'.length),
     };
     expect(subjects, unorderedEquals({..._specialized, ...coverMotions.keys}));
-    expect(coverMotions, hasLength(37));
+    expect(coverMotions, hasLength(36));
   });
 
   testWidgets(
@@ -134,8 +136,34 @@ void main() {
         );
       }
 
+      final window = entries.indexWhere(
+        (entry) => entry.key == 'Q2hvhy5ACR3qTUWRqXiN',
+      );
+      final scene = entries[window].value;
+      final tileX = window % 8 * tile;
+      final tileY = window ~/ 8 * tile;
+      // The middle-left pane changes during the first second, even without
+      // the atmospheric background. The frame itself stays pixel-identical.
+      await show(.75 / scene.period);
+      final early = (await tester.runAsync(capture))!;
+      int tileDifference(int x, int y) {
+        final index = ((tileY + y) * width + tileX + x) * 4;
+        return [
+          for (var c = 0; c < 3; c++) (early[index + c] - first[index + c]).abs(),
+        ].reduce((a, b) => a > b ? a : b);
+      }
+      var changingPixels = 0;
+      for (var y = 32; y < 52; y++) {
+        for (var x = 29; x < 45; x++) {
+          if (tileDifference(x, y) > 8) changingPixels++;
+        }
+      }
+      expect(changingPixels, greaterThan(30));
+      expect(tileDifference(22, 43), 0);
+
       await show(0, reduced: true);
       final still = (await tester.runAsync(capture))!;
+
       await show(.43, reduced: true);
       final later = (await tester.runAsync(capture))!;
       expect(later, orderedEquals(still));

@@ -1,13 +1,12 @@
 import 'package:asteria_app/core/ui_kit/ui_kit.dart';
+import 'package:asteria_app/core/ui_kit/widgets/asteria_action_button.dart';
 import 'package:asteria_app/core/ui_kit/widgets/practice_pencil.dart';
 import 'package:asteria_app/features/home/presentation/widgets/home_glass_surface.dart';
-import 'package:asteria_app/features/practices/practice_catalog_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'intro_practice_fan.dart';
 import 'intro_story.dart';
 
-/// Illustrates choosing, reading and keeping a thought on the tour clock.
 class IntroPracticeShelf extends StatelessWidget {
   const IntroPracticeShelf({
     super.key,
@@ -18,214 +17,265 @@ class IntroPracticeShelf extends StatelessWidget {
   final double time;
   final bool still;
 
-  double _turn(double start) =>
-      Curves.easeInOutCubic.transform(((time - start) / .85).clamp(0.0, 1.0));
-
   @override
   Widget build(BuildContext context) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
-    final movement = practicePreview('shake-off-the-day', ru: ru);
-    final meditation = practicePreview('workday-is-over', ru: ru);
+    final media = MediaQuery.of(context);
+    final compact = media.size.height < 740;
+    // The static summary shows both instructions at once and needs more room.
+    final freeHeight = media.size.height - media.viewPadding.vertical - 675;
+    final spacing = compact || still || media.textScaler.scale(16) > 18
+        ? 0.0
+        : freeHeight.clamp(0.0, 48.0);
+
+    final workday = ru ? 'Рабочий день закончился' : 'The Workday Is Over';
     final covers = [
       (
-        title: context.l10n.affirmationCategoryCalm,
-        art: 'assets/images/affirmation/lavender-clay-lotus.webp',
+        title: ru ? 'Утро без спешки' : 'An Unhurried Morning',
+        art: 'assets/images/home/hand_with_star.webp',
       ),
-      (title: movement.title, art: movement.art),
-      (title: meditation.title, art: meditation.art),
+      (title: workday, art: 'assets/images/practices/workday-is-over.webp'),
+      (title: ru ? 'Мои заметки' : 'My notes', art: IntroPracticeFan.paperArt),
     ];
-    final cursor = still ? 2.0 : _turn(1.3) + _turn(3.0);
-    final current = cursor.round();
-    final categories = ru
-        ? const ['Аффирмация', 'Телесная практика', 'Медитация']
-        : const ['Affirmation', 'Body practice', 'Meditation'];
-
-    final compact = MediaQuery.sizeOf(context).height < 740;
-    final fan = IntroPracticeFan(
-      cursor: cursor,
-      time: time,
-      still: still,
-      covers: covers,
+    double turn(double start) =>
+        Curves.easeInOutCubic.transform(((time - start) / .85).clamp(0.0, 1.0));
+    final cursor = still ? 2.0 : turn(1.1) + turn(9.15);
+    final selected = cursor.round();
+    final writing = still || time >= 9.6;
+    final saved = still || time >= 15;
+    final thought = ru
+        ? 'Плечи расслабились. Почту проверю завтра.'
+        : 'My shoulders feel softer. My inbox can wait until tomorrow.';
+    final visible = still
+        ? thought.length
+        : (thought.length * ((time - 10) / 2.8).clamp(0.0, 1.0)).ceil();
+    final listeningRoute = ru
+        ? 'Практики → Медитации'
+        : 'Practices → Meditations';
+    final listen = ru
+        ? 'После входа выбери эту медитацию и нажми «Начать практику».'
+        : 'After signing in, choose this meditation and tap “Start practice”.';
+    final noteRoute = ru ? 'Практики → Мои заметки' : 'Practices → My notes';
+    final pencilHint = ru
+        ? 'Нажми на карандаш в плеере и запиши, что чувствуешь.'
+        : 'Tap the pencil in the player to write down how you feel.';
+    final revisit = ru
+        ? 'В другой вечер перечитай заметку и вспомни, что помогло переключиться.'
+        : 'Come back another evening to remember what helped you unwind.';
+    final gold = AppTypography.text2SemiBold.copyWith(
+      color: AppColorsDark.linkGold,
     );
-    final caption = StoryEntrance(
-      time: time,
-      start: const [.28, 1.725, 3.425][current],
-      rise: 4,
+    final body = AppTypography.text1.copyWith(color: AppColors.textInverse);
+    final hint = AppTypography.text2.copyWith(color: AppColors.textInverse);
+    final pencilStage = time >= 6.4;
+    return Semantics(
+      label:
+          '$workday. $listeningRoute. $listen $pencilHint $thought $noteRoute. $revisit',
+      excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: compact
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            categories[current],
-            key: ValueKey('intro-practice-selected-$current'),
-            style: AppTypography.text2SemiBold.copyWith(
-              color: AppColorsDark.linkGold,
-            ),
+          SizedBox(height: spacing * .14),
+          IntroPracticeFan(
+            extraHeight: spacing * .24,
+            cursor: cursor,
+            time: time,
+            still: still,
+            covers: covers,
+            writingSeconds: still ? 0 : (time - 10).clamp(0.0, 4.8),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: compact ? 3 : 9 + spacing * .12),
           Text(
-            covers[current].title,
-            textAlign: compact ? TextAlign.start : TextAlign.center,
-            style: (compact ? AppTypography.h4 : AppTypography.h3).copyWith(
-              color: AppColors.textInverse,
-              height: 1.14,
-            ),
+            selected == 2
+                ? (ru ? 'Заметка к медитации' : 'Meditation note')
+                : (ru ? 'Медитация' : 'Meditation'),
+            textAlign: TextAlign.center,
+            style: gold,
           ),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntroStoryFocus(
-          enabled: !still && time >= 1.1 && time < 4,
-          child: compact
-              ? Row(
-                  children: [
-                    Expanded(flex: 3, child: fan),
-                    const SizedBox(width: 8),
-                    Expanded(flex: 2, child: caption),
-                  ],
-                )
-              : Column(children: [fan, const SizedBox(height: 4), caption]),
-        ),
-        StoryReveal(
-          time: still ? 16 : time,
-          start: 4.2,
-          child: IntroStoryFocus(
-            enabled: !still && time >= 4.5 && time < 8.2,
-            child: Padding(
-              padding: EdgeInsets.only(top: compact ? 6 : 9),
-              child: Column(
-                key: const ValueKey('intro-practice-description'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    meditation.metadata,
-                    style: AppTypography.text2SemiBold.copyWith(
-                      color: AppColorsDark.linkGold,
-                    ),
+          SizedBox(height: spacing * .06),
+          Text(
+            selected == 0 ? covers.first.title : workday,
+            key: const ValueKey('intro-practice-description'),
+            textAlign: TextAlign.center,
+            style: AppTypography.h3.copyWith(color: AppColors.textInverse),
+          ),
+          SizedBox(height: compact ? 3 : 16 + spacing * .18),
+          if (still) ...[
+            Text(listeningRoute, style: gold),
+            Text(
+              ru
+                  ? 'После входа выбери «Начать практику».'
+                  : 'After signing in, tap “Start practice”.',
+              style: hint,
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const PracticePencil(size: 20),
+                const SizedBox(width: 6),
+                Expanded(child: Text(pencilHint, style: hint)),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          if (writing)
+            StoryEntrance(
+              time: time,
+              start: 9.6,
+              rise: 12,
+              child: HomeGlassSurface(
+                key: const ValueKey('intro-practice-notes-guide'),
+                animateEntrance: false,
+                tint: AppColorsDark.modal.withValues(alpha: .94),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 12 : 18,
+                    vertical: compact ? 6 : (still ? 10 : 15) + spacing * .06,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    meditation.description,
-                    style: (compact ? AppTypography.text2 : AppTypography.text1)
-                        .copyWith(color: AppColors.textInverse, height: 1.28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (!saved) ...[
+                            const PracticePencil(size: 22),
+                            const SizedBox(width: 6),
+                          ],
+                          Expanded(
+                            child: Text(
+                              saved
+                                  ? noteRoute
+                                  : (ru ? 'Новая заметка' : 'New note'),
+                              style: gold,
+                            ),
+                          ),
+                          if (still || time >= 13) ...[
+                            const SizedBox(width: 8),
+                            _NoteSaveMark(
+                              elapsed: time - 15,
+                              still: still,
+                              size: compact ? 22 : 30,
+                            ),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: 5 + spacing * .06),
+                      Text(thought.substring(0, visible), style: body),
+                      if (!saved && time >= 13)
+                        StoryEntrance(
+                          time: time,
+                          start: 13,
+                          rise: 2,
+                          child: Text(
+                            ru ? 'Сохранить заметку' : 'Save note',
+                            style: gold,
+                          ),
+                        ),
+                    ],
                   ),
-                ],
+                ),
+              ),
+            )
+          else if (selected == 1)
+            StoryEntrance(
+              time: time,
+              start: pencilStage ? 6.4 : 1.8,
+              child: HomeGlassSurface(
+                key: const ValueKey('intro-practice-guide'),
+                animateEntrance: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: compact ? 8 : 14 + spacing * .06,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (pencilStage)
+                            const PracticePencil(size: 22)
+                          else
+                            const Icon(
+                              Icons.headphones_rounded,
+                              color: AppColorsDark.linkGold,
+                              size: 22,
+                            ),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              pencilStage
+                                  ? (ru
+                                        ? 'Как ты после медитации?'
+                                        : 'How do you feel now?')
+                                  : listeningRoute,
+                              style: gold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5 + spacing * .06),
+                      Text(pencilStage ? pencilHint : listen, style: body),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        StoryReveal(
-          time: still ? 16 : time,
-          start: 8.2,
-          child: Padding(
-            padding: EdgeInsets.only(top: compact ? 7 : 10, bottom: 2),
-            child: _PracticeNote(ru: ru, time: time, still: still),
-          ),
-        ),
-      ],
+          if (saved) ...[
+            SizedBox(height: compact ? 4 : 10 + spacing * .12),
+            StoryEntrance(
+              time: time,
+              start: 15,
+              child: Text(revisit, style: hint),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _PracticeNote extends StatelessWidget {
-  const _PracticeNote({
-    required this.ru,
-    required this.time,
+class _NoteSaveMark extends StatelessWidget {
+  const _NoteSaveMark({
+    required this.elapsed,
     required this.still,
+    required this.size,
   });
 
-  final bool ru, still;
-  final double time;
+  final double elapsed, size;
+  final bool still;
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).height < 740;
-    final note = ru
-        ? 'Закрою ноутбук и пойду гулять. На письма отвечу утром.'
-        : 'I’ll close my laptop and take a walk. Emails can wait.';
-    final words = note.split(' ');
-    final count = still
-        ? words.length
-        : (words.length * ((time - 9.4) / 2.0).clamp(0.0, 1.0)).ceil();
-    final saved = still || time >= 11.9;
-    final explanation = ru
-        ? 'Перечитать и изменить: «Практики» → «Мои заметки».'
-        : 'Read or edit in Practices → My notes.';
-    final detail = AppTypography.text2.copyWith(
-      color: AppColorsDark.textSecondary,
-      height: 1.3,
-    );
-    return IntroStoryFocus(
-      key: ValueKey(saved),
-      enabled: !still,
-      child: HomeGlassSurface(
-        key: ValueKey(saved ? 'intro-practice-result' : 'intro-practice-note'),
-        animateEntrance: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 11 : 16,
-            vertical: compact ? 7 : 10,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StoryEntrance(
-                time: time,
-                start: saved ? 11.9 : 8.2,
-                rise: 3,
-                child: Row(
-                  children: [
-                    if (saved)
-                      const Icon(
-                        Icons.check_rounded,
-                        size: 18,
-                        color: AppColorsDark.linkGold,
-                      )
-                    else
-                      const PracticePencil(size: 19),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Text(
-                        saved
-                            ? (ru ? 'Заметка сохранена' : 'Note saved')
-                            : (ru ? 'Добавить заметку' : 'Add a note'),
-                        style: AppTypography.text2SemiBold.copyWith(
-                          color: AppColorsDark.linkGold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+    final progress = still ? 1.0 : (elapsed / .42).clamp(0.0, 1.0);
+    final fill = Curves.easeOut.transform((progress / .55).clamp(0.0, 1.0));
+    final pulse = progress < .45
+        ? Curves.easeOut.transform(progress / .45)
+        : 1 - Curves.easeInOut.transform((progress - .45) / .55);
+    return Transform.scale(
+      scale: 1 + pulse * .14,
+      child: Container(
+        key: const ValueKey('intro-note-save-mark'),
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColorsDark.secondary,
+        ),
+        child: Opacity(
+          opacity: fill,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: AsteriaActionButton.goldGradient,
+            ),
+            child: Center(
+              child: Icon(
+                Icons.check_rounded,
+                size: size * .7,
+                color: AppColors.deepPurple,
               ),
-              const SizedBox(height: 5),
-              if (count == 0)
-                Text(
-                  ru
-                      ? 'Что хочется запомнить после практики?'
-                      : 'What would you like to remember after this practice?',
-                  style: detail,
-                )
-              else
-                Text(
-                  words.take(count).join(' '),
-                  semanticsLabel: note,
-                  style: (compact ? AppTypography.text2 : AppTypography.text1)
-                      .copyWith(color: AppColors.textInverse, height: 1.28),
-                ),
-              if (saved) ...[
-                const SizedBox(height: 6),
-                StoryEntrance(
-                  time: time,
-                  start: 12.0,
-                  rise: 4,
-                  child: Text(explanation, style: detail),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

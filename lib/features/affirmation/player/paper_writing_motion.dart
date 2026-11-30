@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
@@ -12,59 +13,119 @@ class PaperWritingArtwork extends StatelessWidget {
   final String asset;
   final double seconds;
 
-  static const _tip = Offset(79, 215);
-  static final _stroke =
+  static const _restTip = Offset(79, 215);
+  static final _firstLine =
       (Path()
-            ..moveTo(_tip.dx, _tip.dy)
-            ..relativeCubicTo(4, -1, 7, -12, 9, -10)
-            ..relativeCubicTo(2, 2, -5, 12, 0, 8)
-            ..relativeCubicTo(5, -6, 7, -10, 6, -5)
-            ..relativeCubicTo(-1, 5, 3, 1, 6, -3)
-            ..relativeCubicTo(2, -3, 2, 3, 5, 1)
-            ..relativeLineTo(7, -4))
+            ..moveTo(63, 194)
+            ..relativeCubicTo(4, 0, 8, -14, 11, -12)
+            ..relativeCubicTo(3, 3, -6, 13, -1, 10)
+            ..relativeCubicTo(5, -4, 8, -10, 10, -7)
+            ..relativeCubicTo(1, 5, 5, 1, 11, -2)
+            ..relativeCubicTo(5, -2, 6, -9, 9, -9)
+            ..relativeCubicTo(4, 2, -4, 10, 1, 8)
+            ..relativeCubicTo(7, -3, 8, -7, 11, -6)
+            ..relativeCubicTo(6, 4, 8, -6, 20, -8))
           .computeMetrics()
-          .first;
+          .single;
+  static final _secondLine =
+      (Path()
+            ..moveTo(77, 224)
+            ..relativeCubicTo(4, -1, 8, -12, 10, -10)
+            ..relativeCubicTo(4, 4, -5, 12, 0, 9)
+            ..relativeCubicTo(6, -4, 7, -9, 10, -8)
+            ..relativeCubicTo(4, 6, 6, -4, 13, -6)
+            ..relativeCubicTo(4, -2, 4, -7, 7, -6)
+            ..relativeCubicTo(2, 2, -3, 9, 2, 6)
+            ..relativeCubicTo(7, -4, 15, -6, 23, -9))
+          .computeMetrics()
+          .single;
 
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) {
-      return Image.asset(asset, fit: BoxFit.contain);
+      return Image.asset(
+        asset,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+      );
     }
     final directory = asset.substring(0, asset.lastIndexOf('/'));
-    final phase = seconds % 5 / 5;
-    final progress = Curves.easeInOut.transform((phase / .64).clamp(0, 1));
-    final distance = _stroke.length * progress;
-    final end = _stroke.getTangentForOffset(distance)!.position;
-    final returning = ((phase - .70) / .30).clamp(0.0, 1.0);
-    final lift = math.sin(math.pi * returning);
-    final tip = Offset.lerp(
-      end,
-      _tip,
-      Curves.easeInOut.transform(returning),
-    )!.translate(0, -9 * lift);
-    return FittedBox(
-      fit: BoxFit.contain,
-      child: SizedBox.square(
-        dimension: 350,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset('$directory/thoughts-paper.webp'),
-            CustomPaint(
-              painter: _Graphite(
-                _stroke.extractPath(0, distance),
-                1 - returning,
+    final time = seconds % 6.4;
+    // Approach, write both lines with a short lift between them, then rest.
+    double ease(double start, double end) => Curves.easeInOutSine.transform(
+      ((time - start) / (end - start)).clamp(0, 1),
+    );
+    Offset lineTip(PathMetric line, double progress) =>
+        line.getTangentForOffset(line.length * progress)!.position;
+
+    final first = ease(.54, 2.26);
+    final second = ease(2.79, 4.43);
+    final approach = ease(0, .54);
+    final between = ease(2.26, 2.79);
+    final returning = ease(5.1, 6.18);
+    final firstTip = lineTip(_firstLine, first);
+    final secondTip = lineTip(_secondLine, second);
+
+    final tip = time < .54
+        ? Offset.lerp(
+            _restTip,
+            firstTip,
+            approach,
+          )!.translate(0, -11 * math.sin(math.pi * approach))
+        : time < 2.26
+        ? firstTip
+        : time < 2.79
+        ? Offset.lerp(
+            firstTip,
+            secondTip,
+            between,
+          )!.translate(0, -13 * math.sin(math.pi * between))
+        : Offset.lerp(
+            secondTip,
+            _restTip,
+            returning,
+          )!.translate(0, -13 * math.sin(math.pi * returning));
+    final angle =
+        -.24 * approach * (1 - returning) +
+        .018 * (math.sin(first * 5 * math.pi) + math.sin(second * 5 * math.pi));
+
+    return RepaintBoundary(
+      child: FittedBox(
+        child: SizedBox.square(
+          dimension: 350,
+          child: Stack(
+            alignment: Alignment.center,
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                '$directory/thoughts-paper.webp',
+                excludeFromSemantics: true,
               ),
-            ),
-            Transform.translate(
-              offset: tip - _tip,
-              child: Transform.rotate(
-                origin: _tip - const Offset(175, 175),
-                angle: -.085 * math.sin(math.pi * progress) - .07 * lift,
-                child: Image.asset('$directory/thoughts-pencil.webp'),
+              CustomPaint(
+                painter: _Graphite(
+                  _firstLine.extractPath(0, _firstLine.length * first)..addPath(
+                    _secondLine.extractPath(0, _secondLine.length * second),
+                    Offset.zero,
+                  ),
+                  1 - ease(5, 6.2),
+                ),
               ),
-            ),
-          ],
+              Transform.translate(
+                offset: tip - _restTip,
+                child: Transform.rotate(
+                  alignment: const Alignment(
+                    2 * 79 / 350 - 1,
+                    2 * 215 / 350 - 1,
+                  ),
+                  angle: angle,
+                  child: Image.asset(
+                    '$directory/thoughts-pencil.webp',
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -72,23 +133,24 @@ class PaperWritingArtwork extends StatelessWidget {
 }
 
 class _Graphite extends CustomPainter {
-  const _Graphite(this.stroke, this.opacity);
-  final Path stroke;
+  const _Graphite(this.strokes, this.opacity);
+
+  final Path strokes;
   final double opacity;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
-      stroke,
+      strokes,
       Paint()
-        ..color = const Color(0xff543d44).withValues(alpha: .83 * opacity)
+        ..color = const Color(0xff543d44).withValues(alpha: .88 * opacity)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.45,
+        ..strokeWidth = 1.65,
     );
   }
 
   @override
-  bool shouldRepaint(_Graphite oldDelegate) =>
-      stroke != oldDelegate.stroke || opacity != oldDelegate.opacity;
+  bool shouldRepaint(_Graphite previous) =>
+      strokes != previous.strokes || opacity != previous.opacity;
 }

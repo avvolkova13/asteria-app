@@ -8,6 +8,8 @@ import 'cover_motion_lunar_calm.dart';
 import 'cover_motion_spec.dart';
 import 'cover_motion_strength_creativity.dart';
 
+part 'canopy_cloth.dart';
+
 const coverMotions = {
   ...loveAbundanceMotions,
   ...strengthCreativityMotions,
@@ -37,6 +39,12 @@ class CoverMotionArtwork extends StatefulWidget {
 class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
   ImageStream? _stream;
   ImageInfo? _texture;
+  ImageStream? _voileStream;
+  ImageInfo? _voile;
+  late final _voileListener = ImageStreamListener((image, _) {
+    _voile?.dispose();
+    setState(() => _voile = image);
+  });
   late final _listener = ImageStreamListener(_onImage);
   late _CoverLayers _layers;
 
@@ -52,18 +60,33 @@ class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
   }
 
   void _resolveImage() {
-    final stream = AssetImage(
-      widget.asset,
-    ).resolve(createLocalImageConfiguration(context));
+    final stream = AssetImage(widget.asset)
+        .resolve(createLocalImageConfiguration(context));
     if (_stream?.key == stream.key) return;
     _stream?.removeListener(_listener);
     _stream = stream..addListener(_listener);
+  }
+
+  void _resolveVoile() {
+    if (!widget.scene.canopy) {
+      _voileStream?.removeListener(_voileListener);
+      _voileStream = null;
+      _voile?.dispose();
+      _voile = null;
+      return;
+    }
+    final stream = const AssetImage(_canopyVoile)
+        .resolve(createLocalImageConfiguration(context));
+    if (_voileStream?.key == stream.key) return;
+    _voileStream?.removeListener(_voileListener);
+    _voileStream = stream..addListener(_voileListener);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _resolveImage();
+    _resolveVoile();
   }
 
   @override
@@ -71,6 +94,7 @@ class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.scene != widget.scene) {
       _layers = _CoverLayers(widget.scene);
+      _resolveVoile();
     }
     if (oldWidget.asset != widget.asset) _resolveImage();
   }
@@ -79,6 +103,8 @@ class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
   void dispose() {
     _stream?.removeListener(_listener);
     _texture?.dispose();
+    _voileStream?.removeListener(_voileListener);
+    _voile?.dispose();
     super.dispose();
   }
 
@@ -90,12 +116,10 @@ class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
       child: CustomPaint(
         painter: _CoverPainter(
           texture.image,
+          _voile?.image,
           _layers,
           widget.scene.effects,
-          widget.scene.hingedCase,
-          widget.scene.deformation,
           widget.scene.tiltDegrees,
-          widget.scene.tiltPivot,
           (widget.seconds % widget.scene.period) * _tau / widget.scene.period,
           MediaQuery.disableAnimationsOf(context),
         ),
@@ -106,7 +130,11 @@ class _CoverMotionArtworkState extends State<CoverMotionArtwork> {
 
 class _CoverLayers {
   _CoverLayers(CoverScene scene)
-    : rotaryDial = scene.rotaryDial,
+    : flameBounds = scene.flameBounds,
+      rotaryDial = scene.rotaryDial,
+      velvetCase = scene.velvetCase,
+      turnPage = scene.turnPage,
+      canopy = scene.canopy,
       draftPencil = scene.draftPencil,
       effectsOnSubject = scene.effectsOnSubject,
       moving = [
@@ -125,13 +153,16 @@ class _CoverLayers {
       );
     }
     for (final layer in moving) {
-      if (layer.part.fixedClip) continue;
       remainder = Path.combine(PathOperation.difference, remainder, layer.clip);
     }
     stationary = remainder;
   }
 
+  final Rect? flameBounds;
   final bool rotaryDial;
+  final bool velvetCase;
+  final bool turnPage;
+  final bool canopy;
   final bool draftPencil;
   final bool effectsOnSubject;
   final List<({CoverPart part, Path clip})> moving;
@@ -169,23 +200,19 @@ class _CoverLayers {
 class _CoverPainter extends CustomPainter {
   const _CoverPainter(
     this.texture,
+    this.voile,
     this.layers,
     this.effects,
-    this.hingedCase,
-    this.deformation,
     this.tiltDegrees,
-    this.tiltPivot,
     this.phase,
     this.reduced,
   );
 
   final ui.Image texture;
+  final ui.Image? voile;
   final _CoverLayers layers;
   final List<CoverEffect> effects;
-  final bool hingedCase;
-  final CoverDeformation? deformation;
   final double tiltDegrees;
-  final Offset? tiltPivot;
   final double phase;
   final bool reduced;
 
@@ -209,7 +236,7 @@ class _CoverPainter extends CustomPainter {
       ..scale(factor);
 
     if (!reduced && tiltDegrees != 0) {
-      final center = tiltPivot ?? _source.center;
+      final center = _source.center;
       canvas
         ..translate(center.dx, center.dy)
         ..rotate(tiltDegrees * math.pi / 180 * math.sin(phase))
@@ -221,8 +248,22 @@ class _CoverPainter extends CustomPainter {
 
     if (layers.rotaryDial && !reduced && phase != 0) {
       _drawRotaryPhone(canvas, bitmap, destination, paint);
+    } else if (layers.velvetCase && !reduced && phase != 0) {
+      _drawVelvetCase(canvas, bitmap, destination, paint);
     } else if (layers.draftPencil && !reduced && phase != 0) {
       _drawDraft(canvas, bitmap, destination, paint);
+    } else if (voile case final cloth? when layers.canopy) {
+      _paintCanopyCloth(
+        canvas,
+        texture,
+        bitmap,
+        destination,
+        paint,
+        cloth,
+        reduced ? 0 : phase,
+      );
+    } else if (layers.turnPage && !reduced && phase != 0) {
+      _drawBookWithBookmark(canvas, bitmap, destination, paint);
     } else if (layers.translucency case final layer?) {
       canvas
         ..save()
@@ -233,10 +274,6 @@ class _CoverPainter extends CustomPainter {
         ..clipPath(layer.regions)
         ..drawImageRect(texture, bitmap, destination, layer.paint)
         ..restore();
-    } else if (deformation != null && !reduced) {
-      _drawDeformedTexture(canvas, destination);
-    } else if (hingedCase && !reduced && phase != 0) {
-      _drawHingedCase(canvas, bitmap, destination, paint);
     } else if (layers.moving.isEmpty || phase == 0 || reduced) {
       canvas.drawImageRect(texture, bitmap, destination, paint);
     } else {
@@ -263,9 +300,8 @@ class _CoverPainter extends CustomPainter {
         final rotation = part.travel == CoverTravel.spin
             ? phase
             : part.degrees * math.pi / 180 * oscillation;
-        canvas.save();
-        if (part.fixedClip) canvas.clipPath(layer.clip);
         canvas
+          ..save()
           ..translate(
             part.pivot.dx + part.shift.dx * oscillation,
             part.pivot.dy + part.shift.dy * oscillation,
@@ -276,14 +312,22 @@ class _CoverPainter extends CustomPainter {
             1 + part.scale * oscillation,
             1 + (part.scale + part.verticalScale) * oscillation,
           )
-          ..translate(-part.pivot.dx, -part.pivot.dy);
-        if (!part.fixedClip) canvas.clipPath(layer.clip);
-        canvas..drawImageRect(texture, bitmap, destination, paint);
+          ..translate(-part.pivot.dx, -part.pivot.dy)
+          ..clipPath(layer.clip)
+          ..drawImageRect(texture, bitmap, destination, paint);
         for (final effect in part.effects) {
           _drawEffect(canvas, effect, phase + effect.phase);
         }
         canvas.restore();
       }
+    }
+
+    if (layers.turnPage && !reduced) {
+      _drawTurningPage(canvas, bitmap, destination);
+    }
+
+    if (layers.flameBounds case final Rect bounds when !reduced) {
+      _drawFlame(canvas, bitmap, destination, bounds);
     }
 
     if (!reduced) {
@@ -302,156 +346,260 @@ class _CoverPainter extends CustomPainter {
     canvas.restore();
   }
 
-  // Trace the upper brass lip, including the scalloped clasp attached to it.
-  static final _caseLid = Path()
-    ..moveTo(42, 123)
-    ..lineTo(308, 123)
-    ..lineTo(308, 210)
-    ..quadraticBezierTo(299, 223, 280, 223)
-    ..lineTo(202, 223)
-    ..quadraticBezierTo(198, 230, 185, 230)
-    ..quadraticBezierTo(180, 237, 175, 231)
-    ..quadraticBezierTo(161, 230, 158, 223)
-    ..lineTo(74, 223)
-    ..quadraticBezierTo(57, 223, 43, 213)
-    ..close();
-
-  static final _caseBase = Path.combine(
+  static const _bookmarkBounds = Rect.fromLTRB(198, 266, 282, 330);
+  static final _bookWithoutBookmarkTail = Path.combine(
     PathOperation.difference,
     Path()..addRect(_source),
-    _caseLid,
+    Path()..addRect(_bookmarkBounds),
   );
 
-  void _drawHingedCase(
+  void _drawBookWithBookmark(
     Canvas canvas,
     Rect bitmap,
     Rect destination,
     Paint paint,
   ) {
-    final opening = (.5 - .5 * math.cos(phase));
-    final lift = 32 * opening;
-    // The velvet lining bridges the raised front lip and the stationary base.
-    final lining = Path()
-      ..moveTo(54, 213)
-      ..quadraticBezierTo(56, 195 - lift * .52, 68, 208 - lift)
-      ..quadraticBezierTo(175, 197 - lift, 284, 208 - lift)
-      ..quadraticBezierTo(297, 199 - lift * .52, 298, 213)
-      ..lineTo(295, 228)
-      ..quadraticBezierTo(175, 240, 55, 228)
-      ..close();
-    canvas.drawPath(
-      lining,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xff311527), Color(0xff140c16), Color(0xff663347)],
-        ).createShader(Rect.fromLTRB(54, 212 - lift, 298, 230)),
+    canvas
+      ..save()
+      ..clipPath(_bookWithoutBookmarkTail)
+      ..drawImageRect(texture, bitmap, destination, paint)
+      ..restore();
+    final sway = 10 * math.sin(phase);
+    _drawDistortedPatch(canvas, bitmap, destination, _bookmarkBounds, (x, y) {
+      final bend = math.sin(math.pi * x) * math.sin(math.pi * y) * y;
+      return Offset(sway * bend, -2 * math.sin(2 * phase) * bend);
+    });
+  }
+
+  // The right sheet keeps its spine fixed while its free edge curls over.
+  void _drawTurningPage(Canvas canvas, Rect bitmap, Rect destination) {
+    final time = phase / _tau;
+    final progress = Curves.easeInOutSine.transform(
+      ((time - .03) / .64).clamp(0, 1),
     );
-    // Continue the lower rim behind the clasp when the clasp lifts away.
-    canvas.save();
-    canvas.clipRect(const Rect.fromLTRB(153, 223, 205, 238));
-    canvas.translate(60, 0);
-    canvas.drawImageRect(texture, bitmap, destination, paint);
-    canvas.restore();
-    canvas.save();
-    canvas.clipPath(_caseBase);
-    canvas.drawImageRect(texture, bitmap, destination, paint);
-    canvas.restore();
-    canvas.save();
-    canvas.translate(175, 221 - lift);
-    canvas.scale(1 - .018 * opening, 1 - .14 * opening);
-    canvas.translate(-175, -221);
-    canvas.clipPath(_caseLid);
-    canvas.drawImageRect(texture, bitmap, destination, paint);
-    canvas.restore();
-  }
+    if (progress == 0 || progress == 1) return;
 
-  Offset _canopyPoint(double x, double y) {
-    final drop = ((y - 58) / 246).clamp(0.0, 1.0);
-    final side = (x - 180).abs();
-    // The cushion widens towards its base. Keep its seam and the rear
-    // panel still, with a gradual transition into the free side folds.
-    final cushionWidth = 50 + ((y - 213) * .75).clamp(0.0, 62.0);
-    final freeEdge = ((side - cushionWidth) / 23).clamp(0.0, 1.0);
-    final protection = ((y - 178) / 38).clamp(0.0, 1.0);
-    final weight = drop * (1 - protection * (1 - freeEdge));
-    final wave = math.sin(phase - 2.4 * drop + (x - 180) / 130);
-    return Offset(x + 12 * weight * wave, y - 3 * weight * wave * wave);
-  }
+    final angle = progress * math.pi;
+    final upright = math.sin(angle);
+    final spread = math.cos(angle);
+    final opacity = math.min(progress * 12, (1 - progress) * 8).clamp(0.0, 1.0);
+    final vertices = <Offset>[];
+    final samples = <Offset>[];
+    final colors = <Color>[];
 
-  void _drawDeformedTexture(Canvas canvas, Rect destination) {
-    const divisions = 28;
-    final positions = <Offset>[];
-    final coordinates = <Offset>[];
-    final stride = divisions + 1;
-    final indices = <int>[];
-    final travel = math.sin(phase);
-    for (var row = 0; row <= divisions; row++) {
-      for (var column = 0; column <= divisions; column++) {
-        final u = column / divisions;
-        final v = row / divisions;
-        final x = destination.left + u * destination.width;
-        final y = destination.top + v * destination.height;
-        if (deformation == CoverDeformation.canopy) {
-          positions.add(_canopyPoint(x, y));
-        } else {
-          final dx = (x - 173) / 117;
-          final dy = (y - 173) / 91;
-          final weight = (1 - dx * dx - dy * dy).clamp(0.0, 1.0);
-          final depth = ((y - 125) / 80).clamp(0.0, 1.0);
-          positions.add(Offset(x + (26 * depth - 11) * weight * travel, y));
-        }
-        coordinates.add(Offset(u * texture.width, v * texture.height));
-        if (column < divisions && row < divisions) {
-          final i = row * stride + column;
-          indices.addAll([
-            i,
-            i + 1,
-            i + stride,
-            i + 1,
-            i + stride + 1,
-            i + stride,
-          ]);
-        }
+    for (var row = 0; row <= _meshDivisions; row++) {
+      final height = row / _meshDivisions;
+      final spine = Offset.lerp(
+        const Offset(185, 156),
+        const Offset(218, 240),
+        height,
+      )!;
+      final right = Offset.lerp(
+        const Offset(80, -23),
+        const Offset(97, -23),
+        height,
+      )!;
+      final left = Offset.lerp(
+        const Offset(-101, -40),
+        const Offset(-105, -23),
+        height,
+      )!;
+      final reach = Offset.lerp(right, left, progress)!;
+
+      for (var column = 0; column <= _meshDivisions; column++) {
+        final width = column / _meshDivisions;
+        final curl = math.sin(width * math.pi);
+        final sample = spine + right * width + Offset(0, -13 * curl);
+        final x = (spread >= 0 ? right.dx : -left.dx) * spread * width;
+        final y =
+            reach.dy * width - 13 * curl - upright * (72 * width + 12 * curl);
+        vertices.add(spine + Offset(x + 13 * upright * curl, y));
+        samples.add(
+          Offset(
+            (sample.dx - destination.left) * bitmap.width / destination.width,
+            (sample.dy - destination.top) * bitmap.height / destination.height,
+          ),
+        );
+        final shade = (1 - .17 * upright * curl).clamp(0.0, 1.0);
+        colors.add(
+          Color.from(alpha: opacity, red: shade, green: shade, blue: shade),
+        );
       }
     }
-    final mesh = ui.Vertices(
-      ui.VertexMode.triangles,
-      positions,
-      textureCoordinates: coordinates,
-      indices: indices,
-    );
     final shader = ui.ImageShader(
       texture,
       TileMode.clamp,
       TileMode.clamp,
       Matrix4.identity().storage,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.low,
     );
-    canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+    final mesh = ui.Vertices(
+      ui.VertexMode.triangles,
+      vertices,
+      textureCoordinates: samples,
+      colors: colors,
+      indices: _meshIndices,
+    );
+    canvas.drawVertices(mesh, BlendMode.modulate, Paint()..shader = shader);
     mesh.dispose();
     shader.dispose();
   }
+
+  // The central clasp belongs to the lid and moves with it.
+  static final _caseLid = Path()
+    ..moveTo(0, 0)
+    ..lineTo(350, 0)
+    ..lineTo(350, 220)
+    ..lineTo(301, 220)
+    ..quadraticBezierTo(282, 226, 202, 226)
+    ..quadraticBezierTo(194, 234, 175, 235)
+    ..quadraticBezierTo(160, 235, 155, 226)
+    ..quadraticBezierTo(75, 226, 49, 220)
+    ..lineTo(0, 220)
+    ..close();
+
+  static final _caseBody = Path.combine(
+    PathOperation.difference,
+    Path()..addRect(_source),
+    _caseLid,
+  );
+
+  void _drawVelvetCase(
+    Canvas canvas,
+    Rect bitmap,
+    Rect destination,
+    Paint paint,
+  ) {
+    final opened = .5 - .5 * math.cos(phase);
+    final lift = 20 * opened;
+    final frontEdge = 226 + 7 * opened;
+    final mouth = Path()
+      ..moveTo(53, 220)
+      ..cubicTo(61, 202 - lift * .54, 291, 202 - lift * .54, 297, 220)
+      ..quadraticBezierTo(298, frontEdge, 174, frontEdge)
+      ..quadraticBezierTo(52, frontEdge, 53, 220)
+      ..close();
+    final interior = ui.Gradient.linear(
+      const Offset(175, 194),
+      const Offset(175, 234),
+      const [Color(0xff210c1a), Color(0xff30111f), Color(0xff7a384a)],
+      const [0, .67, 1],
+    );
+    canvas
+      ..save()
+      // Sample the velvet immediately beside the clasp under its original
+      // position. Overlap the stationary panel to avoid a hairline seam.
+      ..clipRect(const Rect.fromLTRB(150, 220, 207, 238))
+      ..drawImageRect(
+        texture,
+        bitmap,
+        destination.shift(const Offset(54, 0)),
+        paint,
+      )
+      ..restore()
+      ..save()
+      ..clipPath(_caseBody)
+      ..drawImageRect(texture, bitmap, destination, paint)
+      ..restore()
+      ..drawPath(mouth, Paint()..shader = interior)
+      ..save()
+      ..translate(0, 220 - lift)
+      ..scale(1, 1 + .07 * opened)
+      ..translate(0, -220)
+      ..clipPath(_caseLid)
+      ..drawImageRect(texture, bitmap, destination, paint);
+
+    final glintX = 85 + 177 * opened;
+    _halo(
+      canvas,
+      Offset(glintX, 221),
+      11,
+      const Color(0xffffce85),
+      .50 * opened,
+    );
+    canvas.restore();
+  }
+
+  // Pin the border of the patch to the original glass and the wick.
+  void _drawFlame(Canvas canvas, Rect bitmap, Rect destination, Rect bounds) {
+    final sway = 8 * math.sin(phase) + 3 * math.sin(3 * phase);
+    final rise = 5 * math.sin(2 * phase);
+    _drawDistortedPatch(canvas, bitmap, destination, bounds, (x, y) {
+      final weight = math.sin(math.pi * x) * math.sin(math.pi * y);
+      return Offset(sway * weight, rise * weight);
+    });
+  }
+
+  void _drawDistortedPatch(
+    Canvas canvas,
+    Rect bitmap,
+    Rect destination,
+    Rect bounds,
+    Offset Function(double, double) displacement,
+  ) {
+    final vertices = <Offset>[];
+    final samples = <Offset>[];
+    for (var row = 0; row <= _meshDivisions; row++) {
+      final y = row / _meshDivisions;
+      for (var column = 0; column <= _meshDivisions; column++) {
+        final x = column / _meshDivisions;
+        final point = Offset(
+          bounds.left + bounds.width * x,
+          bounds.top + bounds.height * y,
+        );
+        vertices.add(point + displacement(x, y));
+        samples.add(
+          Offset(
+            (point.dx - destination.left) * bitmap.width / destination.width,
+            (point.dy - destination.top) * bitmap.height / destination.height,
+          ),
+        );
+      }
+    }
+    final shader = ui.ImageShader(
+      texture,
+      TileMode.clamp,
+      TileMode.clamp,
+      Matrix4.identity().storage,
+      filterQuality: FilterQuality.low,
+    );
+    final mesh = ui.Vertices(
+      ui.VertexMode.triangles,
+      vertices,
+      textureCoordinates: samples,
+      indices: _meshIndices,
+    );
+    canvas.drawVertices(mesh, BlendMode.src, Paint()..shader = shader);
+    mesh.dispose();
+    shader.dispose();
+  }
+
+  static const _meshDivisions = 8;
+  static final _meshIndices = _meshIndicesFor(_meshDivisions);
+
+  static List<int> _meshIndicesFor(int divisions) {
+    final stride = divisions + 1;
+    return [
+      for (var row = 0; row < divisions; row++)
+        for (var column = 0; column < divisions; column++)
+          ..._quadIndices(row * stride + column, stride),
+    ];
+  }
+
+  static List<int> _quadIndices(int index, int stride) => [
+    index,
+    index + 1,
+    index + stride,
+    index + 1,
+    index + stride + 1,
+    index + stride,
+  ];
 
   static Rect fittedTextureRect(int width, int height) {
     final sourceSize = Size(width.toDouble(), height.toDouble());
     final fitted = applyBoxFit(BoxFit.contain, sourceSize, _source.size);
     return Alignment.center.inscribe(fitted.destination, _source);
   }
-
-  // Follow the lip of the original shell from its central whorl outwards.
-  static final _shellRidge =
-      (Path()
-            ..moveTo(0, 0)
-            ..cubicTo(3, -6, 12, 3, 5, 10)
-            ..cubicTo(-4, 20, -22, 10, -19, -4)
-            ..cubicTo(-14, -29, 17, -22, 21, 1)
-            ..cubicTo(27, 39, -18, 48, -37, 20)
-            ..cubicTo(-61, -18, -27, -55, 10, -41)
-            ..cubicTo(69, -23, 78, 46, 37, 71))
-          .computeMetrics()
-          .first;
 
   static const _dialCenter = Offset(181, 186);
   static final _dialFace = Path()
@@ -612,9 +760,8 @@ class _CoverPainter extends CustomPainter {
     canvas.drawPath(
       _draftStroke.extractPath(0, distance),
       Paint()
-        ..color = const Color(
-          0xff6a4051,
-        ).withValues(alpha: .88 * (1 - returning))
+        ..color = const Color(0xff6a4051)
+            .withValues(alpha: .88 * (1 - returning))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.9
         ..strokeCap = StrokeCap.round,
@@ -638,6 +785,52 @@ class _CoverPainter extends CustomPainter {
           .computeMetrics()
           .single;
 
+  // Follow the mullions so the light does not wash over the wooden frame.
+  static final _eveningWindowPanes = Path()
+    ..addRect(const Rect.fromLTRB(96, 108, 163, 185))
+    ..addRect(const Rect.fromLTRB(171, 108, 236, 185))
+    ..addRect(const Rect.fromLTRB(96, 196, 163, 277));
+
+  static void _drawEveningWindowReflection(
+    Canvas canvas,
+    CoverEffect effect,
+    double phase,
+  ) {
+    final travel = .5 + .5 * math.sin(phase);
+    final center = Offset.lerp(effect.at, effect.to ?? effect.at, travel)!;
+    final width = Offset(effect.size, effect.size * .51);
+    final intensity = effect.strength * (.78 + .22 * math.cos(phase));
+    final glaze = ui.Gradient.linear(
+      center - width,
+      center + width,
+      [
+        effect.color.withValues(alpha: 0),
+        effect.color.withValues(alpha: intensity * .27),
+        effect.color.withValues(alpha: intensity),
+        effect.color.withValues(alpha: intensity * .38),
+        effect.color.withValues(alpha: 0),
+      ],
+      const [0, .26, .46, .62, 1],
+    );
+    canvas
+      ..save()
+      ..clipPath(_eveningWindowPanes)
+      ..drawRect(_eveningWindowPanes.getBounds(), Paint()..shader = glaze)
+      ..restore();
+  }
+
+  // Follow the ridge of the shell from its center toward the outer whorl.
+  static final _shellWhorl =
+      (Path()
+            ..moveTo(172, 192)
+            ..cubicTo(184, 190, 182, 178, 170, 179)
+            ..cubicTo(149, 176, 144, 204, 159, 213)
+            ..cubicTo(183, 228, 210, 208, 210, 185)
+            ..cubicTo(211, 150, 172, 138, 142, 153)
+            ..cubicTo(103, 172, 95, 218, 120, 242))
+          .computeMetrics()
+          .single;
+
   static void _drawEffect(Canvas canvas, CoverEffect effect, double t) {
     final progress = (t / _tau) % 1;
     final pulse = .5 - .5 * math.cos(t);
@@ -646,19 +839,15 @@ class _CoverPainter extends CustomPainter {
     final radius = effect.size;
     final opacity = effect.strength;
 
+    final clip = effect.clip;
+    if (clip != null) {
+      canvas
+        ..save()
+        ..clipPath(clip.path());
+    }
     switch (effect.kind) {
-      case CoverEffectKind.shellLustre:
-        final distance = _shellRidge.length * progress;
-        final tangent = _shellRidge.getTangentForOffset(distance)!;
-        final spot = position + tangent.position;
-        final shine = math.sin(math.pi * progress) * opacity;
-        canvas.save();
-        canvas.translate(spot.dx, spot.dy);
-        canvas.rotate(tangent.angle);
-        canvas.scale(1.45, .55);
-        _halo(canvas, Offset.zero, radius, color, shine * .72);
-        _halo(canvas, Offset.zero, radius * .5, color, shine * .6);
-        canvas.restore();
+      case CoverEffectKind.eveningWindowReflection:
+        _drawEveningWindowReflection(canvas, effect, t);
       case CoverEffectKind.glow:
       case CoverEffectKind.windowLight:
         _halo(
@@ -708,6 +897,41 @@ class _CoverPainter extends CustomPainter {
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.15),
           )
           ..restore();
+      case CoverEffectKind.velvetLight:
+        // A diffuse shaft of light with a softer reflection on the seat.
+        final travel = .5 + .5 * math.sin(t);
+        final light = Offset.lerp(position, effect.to!, travel)!;
+        canvas
+          ..save()
+          ..translate(light.dx, light.dy)
+          ..rotate(-.36)
+          ..scale(1, 2.9);
+        _halo(canvas, Offset.zero, radius, color, opacity);
+        canvas.restore();
+        canvas
+          ..save()
+          ..translate(light.dx + 35, 199 + 6 * travel)
+          ..rotate(-.12)
+          ..scale(1.45, .42);
+        _halo(canvas, Offset.zero, radius, color, opacity * .72);
+        canvas.restore();
+      case CoverEffectKind.horizonMist:
+        final travel = .5 + .5 * math.sin(t);
+        final center = Offset.lerp(position, effect.to ?? position, travel)!;
+        canvas
+          ..save()
+          ..translate(center.dx, center.dy)
+          ..rotate(-.07)
+          ..scale(1, .18);
+        _halo(canvas, Offset.zero, radius, color, opacity);
+        _halo(
+          canvas,
+          Offset(-radius * .27, radius * .21),
+          radius * .63,
+          color,
+          opacity * .55,
+        );
+        canvas.restore();
       case CoverEffectKind.sheen:
         final finish = effect.to!;
         final sweep = Curves.easeInOutSine.transform(progress);
@@ -729,51 +953,8 @@ class _CoverPainter extends CustomPainter {
         final spot = Offset.lerp(position, finish, progress)!;
         _halo(canvas, spot, radius * .53, color, .36 * opacity * active);
         _halo(canvas, spot, radius * .13, color, .59 * opacity * active);
-      case CoverEffectKind.kettleSteam:
-        final end = effect.to!;
-        for (var strand = 0; strand < 3; strand++) {
-          final left = Path();
-          final right = <Offset>[];
-          for (var step = 0; step <= 36; step++) {
-            final height = step / 36;
-            final center = Offset.lerp(position, end, height)!;
-            final wave = _tau * height * 1.4 - t + strand * .85;
-            final drift =
-                radius * height * (math.sin(wave) + .35 * math.sin(2 * wave));
-            final x = center.dx + drift + 7 * math.sin(math.pi * height);
-            final width = 1.5 + radius * height * (.48 + .26 * math.cos(wave));
-            if (step == 0) {
-              left.moveTo(x - width, center.dy);
-            } else {
-              left.lineTo(x - width, center.dy);
-            }
-            right.add(Offset(x + width, center.dy));
-          }
-          for (final point in right.reversed) {
-            left.lineTo(point.dx, point.dy);
-          }
-          left.close();
-          final density = opacity * (strand == 0 ? .68 : .32);
-          canvas.drawPath(
-            left,
-            Paint()
-              ..shader = ui.Gradient.linear(
-                position,
-                end,
-                [
-                  color.withValues(alpha: density * .55),
-                  color.withValues(alpha: density),
-                  color.withValues(alpha: density * .55),
-                  color.withValues(alpha: 0),
-                ],
-                const [0, .16, .60, 1],
-              )
-              ..maskFilter = MaskFilter.blur(
-                BlurStyle.normal,
-                strand == 0 ? 1.8 : 3.8,
-              ),
-          );
-        }
+      case CoverEffectKind.risingSteam:
+        _drawRisingSteam(canvas, effect, t);
       case CoverEffectKind.steam:
         final tip =
             effect.to ?? position.translate(radius * .18, -radius * 1.5);
@@ -922,6 +1103,24 @@ class _CoverPainter extends CustomPainter {
             Paint()..color = color.withValues(alpha: .52 * opacity * fade),
           );
         }
+      case CoverEffectKind.shellLustre:
+        final distance = progress * _shellWhorl.length;
+        final tip = _shellWhorl.getTangentForOffset(distance)!.position;
+        final trail = _shellWhorl.extractPath(
+          math.max(0.0, distance - radius * 1.6),
+          distance,
+        );
+        final intensity = opacity * math.sin(math.pi * progress);
+        _halo(canvas, tip, radius, color, intensity * .72);
+        canvas.drawPath(
+          trail,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = 3
+            ..color = color.withValues(alpha: intensity * .54)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.3),
+        );
       case CoverEffectKind.shellEcho:
         final axis = effect.to! - position;
         const sweep = 1.44;
@@ -995,6 +1194,58 @@ class _CoverPainter extends CustomPainter {
           );
         }
     }
+    if (clip != null) canvas.restore();
+  }
+
+  static void _drawRisingSteam(
+    Canvas canvas,
+    CoverEffect effect,
+    double phase,
+  ) {
+    final source = effect.at;
+    final tip = effect.to ?? source.translate(0, -effect.size * 4);
+    final rise = tip - source;
+    final strength = effect.strength;
+
+    for (var strand = 0; strand < 2; strand++) {
+      final t = phase + strand * 1.65;
+      Offset sample(double height) {
+        final sway = math.sin(t - height * _tau * .84) * effect.size * height;
+        final spread = strand * effect.size * .38 * height;
+        return source + rise * height + Offset(sway + spread, 0);
+      }
+
+      final ribbon = Path()..moveTo(source.dx, source.dy);
+      for (var step = 1; step <= 12; step++) {
+        final control = sample((step - .5) / 12);
+        final point = sample(step / 12);
+        ribbon.quadraticBezierTo(control.dx, control.dy, point.dx, point.dy);
+      }
+      final weight = strand == 0 ? strength : strength * .63;
+      final tint = effect.color;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = effect.size * .44
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.3)
+        ..shader = ui.Gradient.linear(
+          source,
+          tip,
+          [
+            tint.withValues(alpha: 0),
+            tint.withValues(alpha: weight * .42),
+            tint.withValues(alpha: weight * .59),
+            tint.withValues(alpha: weight * .23),
+            tint.withValues(alpha: 0),
+          ],
+          const [0, .12, .37, .73, 1],
+        );
+      canvas.drawPath(ribbon, paint);
+      paint
+        ..strokeWidth = effect.size * .17
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+      canvas.drawPath(ribbon, paint);
+    }
   }
 
   static void _halo(
@@ -1022,12 +1273,10 @@ class _CoverPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CoverPainter oldDelegate) =>
       oldDelegate.texture != texture ||
+      oldDelegate.voile != voile ||
       oldDelegate.layers != layers ||
       oldDelegate.effects != effects ||
-      oldDelegate.hingedCase != hingedCase ||
-      oldDelegate.deformation != deformation ||
       oldDelegate.tiltDegrees != tiltDegrees ||
-      oldDelegate.tiltPivot != tiltPivot ||
       oldDelegate.phase != phase ||
       oldDelegate.reduced != reduced;
 }

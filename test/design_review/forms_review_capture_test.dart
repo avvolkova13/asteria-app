@@ -544,7 +544,7 @@ void main() {
           await capture(tester, 'onboarding_${page + 1}_$suffix');
           final context = tester.element(find.byType(OnboardingScreen));
           final text = page == pageCount - 1
-              ? AppLocalizations.of(context).introStart
+              ? AppLocalizations.of(context).commonContinue
               : OnboardingLocalization().nextButton(context);
           await tester.tap(find.text(text));
           await tester.pumpAndSettle();

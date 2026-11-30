@@ -3,10 +3,38 @@ import 'package:flutter/material.dart';
 import 'cover_motion_spec.dart';
 
 const lunarCalmMotions = <String, CoverScene>{
-  // Moonlight moves across the nacre while the metal relief stays fixed.
+  // The crescent, chain and star share the hinge just below the frame.
   'VjpyuyP2LiSbPotxcPjW': CoverScene(
     period: 7.2,
     effectsOnSubject: true,
+    parts: [
+      CoverPart(
+        shape: CoverShape.polygon([
+          Offset(186, 69),
+          Offset(196, 69),
+          Offset(197, 99),
+          Offset(222, 109),
+          Offset(247, 134),
+          Offset(256, 146),
+          Offset(261, 158),
+          Offset(263, 169),
+          Offset(265, 182),
+          Offset(266, 207),
+          Offset(257, 239),
+          Offset(235, 267),
+          Offset(205, 284),
+          Offset(164, 287),
+          Offset(129, 278),
+          Offset(106, 262),
+          Offset(91, 245),
+          Offset(86, 223),
+          Offset(169, 175),
+          Offset(185, 122),
+        ]),
+        pivot: Offset(192, 69),
+        degrees: 1.45,
+      ),
+    ],
     effects: [
       CoverEffect(
         CoverEffectKind.glow,
@@ -28,401 +56,277 @@ const lunarCalmMotions = <String, CoverScene>{
     ],
   ),
 
-  // Свет на исходе дня — soft caustics travel through separate prism facets.
+  // The quartz cluster rocks while amber light travels down its facets.
   'JkdxrsDTLLC3PcvxkmJs': CoverScene(
-    period: 6,
-    tiltDegrees: 3.5,
-    tiltPivot: Offset(175, 270),
+    period: 7.2,
+    tiltDegrees: 5,
+    effectsOnSubject: true,
     effects: [
       CoverEffect(
-        CoverEffectKind.glint,
-        at: Offset(121, 126),
-        to: Offset(187, 152),
-        size: 18,
-        strength: .9,
-        color: Color(0xffffc18a),
+        CoverEffectKind.sheen,
+        at: Offset(213, 64),
+        to: Offset(177, 246),
+        size: 36,
+        strength: .94,
+        color: Color(0xffffd299),
       ),
       CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(220, 273),
-        size: 23,
-        strength: .62,
-        color: Color(0xffffa77e),
-        phase: 1.8,
+        CoverEffectKind.glint,
+        at: Offset(90, 151),
+        to: Offset(113, 209),
+        size: 21,
+        strength: .80,
+        color: Color(0xffffdaca),
       ),
     ],
   ),
 
-  // Намерение на новолуние — the boat rocks under the anchored eclipse.
+  // The paper boat drifts and rocks beneath the still new moon.
   'en49nDLEdETuFD2AE4kA': CoverScene(
-    period: 6,
+    period: 6.4,
+    effectsOnSubject: true,
     parts: [
       CoverPart(
         shape: CoverShape.polygon([
-          Offset(89, 235),
-          Offset(260, 235),
-          Offset(261, 314),
-          Offset(89, 314),
+          Offset(78, 221),
+          Offset(273, 221),
+          Offset(273, 329),
+          Offset(78, 329),
         ]),
         pivot: Offset(175, 285),
-        shift: Offset(8, -5),
-        degrees: 5,
+        shift: Offset(13, -8),
+        degrees: 8,
       ),
     ],
     effects: [
       CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(172, 43),
-        size: 13,
-        strength: .26,
-        color: Color(0xffffb6b4),
-        phase: 1.4,
+        CoverEffectKind.sheen,
+        at: Offset(127, 56),
+        to: Offset(209, 51),
+        size: 25,
+        strength: .77,
+        color: Color(0xffffc29e),
+        phase: 1.3,
       ),
     ],
   ),
 
-  // Луна по дороге домой — separate movement in the sky and in the warm window.
+  // The moon drifts above a still cottage, with chimney smoke and warm glass.
   'AHICl7F381lItjTdo0JX': CoverScene(
-    period: 7,
+    period: 9.6,
     parts: [
       CoverPart(
-        shape: CoverShape.oval(Rect.fromLTRB(199, 14, 260, 76)),
-        pivot: Offset(229, 45),
-        shift: Offset(-9, -5),
-        degrees: .4,
-        travel: CoverTravel.ease,
+        shape: CoverShape.oval(Rect.fromLTRB(207, 24, 305, 119)),
+        pivot: Offset(256, 72),
+        shift: Offset(-12, -7),
+        degrees: 1.5,
       ),
     ],
     effects: [
       CoverEffect(
         CoverEffectKind.steam,
-        at: Offset(224, 90),
-        to: Offset(210, 62),
-        size: 14,
-        strength: .85,
-        color: Color(0xffeacde0),
+        at: Offset(98, 91),
+        to: Offset(132, 28),
+        size: 25,
+        strength: .91,
+        color: Color(0xffdfcbef),
+        phase: .65,
       ),
       CoverEffect(
         CoverEffectKind.windowLight,
-        at: Offset(130, 191),
-        to: Offset(130, 194),
-        size: 24,
-        strength: .86,
-        color: Color(0xffffbd76),
-      ),
-    ],
-  ),
-
-  // То, что осталось от сна — a sheen runs along the feather, starting at its quill.
-  'gkgBQSSVsX8KG74xHDHx': CoverScene(
-    period: 6,
-    tiltDegrees: 1.2,
-    tiltPivot: Offset(175, 250),
-    parts: [
-      // Shear above the cushion so the quill keeps its point of contact.
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(10, 55),
-          Offset(315, 55),
-          Offset(315, 180),
-          Offset(10, 180),
-        ]),
-        pivot: Offset(175, 180),
-        horizontalShear: .085,
-        verticalScale: .04,
-      ),
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(12, 261),
-          Offset(54, 261),
-          Offset(62, 300),
-          Offset(12, 300),
-        ]),
-        pivot: Offset(44, 261),
-        horizontalShear: .12,
-      ),
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(302, 261),
-          Offset(340, 261),
-          Offset(340, 300),
-          Offset(294, 300),
-        ]),
-        pivot: Offset(309, 261),
-        horizontalShear: .11,
-        phase: .3,
-      ),
-    ],
-    effects: [
-      CoverEffect(
-        CoverEffectKind.glint,
-        at: Offset(113, 193),
-        to: Offset(262, 110),
-        size: 15,
-        strength: .52,
-        color: Color(0xffffd9c4),
-      ),
-    ],
-  ),
-
-  // Окно в тихий вечер — light drifts behind the panes, with the sill anchored.
-  'Q2hvhy5ACR3qTUWRqXiN': CoverScene(
-    period: 6,
-    parts: [
-      // The upper sprig bends above the rail inside the right pane.
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(184, 136),
-          Offset(226, 136),
-          Offset(234, 185),
-          Offset(174, 185),
-        ]),
-        pivot: Offset(200, 185),
-        horizontalShear: .14,
-        fixedClip: true,
-      ),
-    ],
-    effects: [
-      CoverEffect(
-        CoverEffectKind.windowLight,
-        at: Offset(122, 135),
-        to: Offset(136, 220),
-        size: 35,
-        strength: .92,
-        color: Color(0xffe9c9ff),
-      ),
-      CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(194, 125),
-        size: 31,
-        strength: .65,
-        color: Color(0xffffc1a6),
-        phase: 2.3,
-      ),
-    ],
-  ),
-
-  // Последний свет дня — a candle lantern swings from the top of its handle.
-  'end-the-day': CoverScene(
-    period: 6,
-    tiltDegrees: 4,
-    tiltPivot: Offset(175, 27),
-    effects: [
-      CoverEffect(
-        CoverEffectKind.flicker,
-        at: Offset(175, 216),
-        size: 23,
-        strength: .95,
-        color: Color(0xffffb959),
-      ),
-      CoverEffect(
-        CoverEffectKind.windowLight,
-        at: Offset(172, 216),
-        to: Offset(177, 211),
-        size: 40,
+        at: Offset(146, 246),
+        to: Offset(159, 231),
+        size: 29,
         strength: .78,
-        color: Color(0xffffbc75),
+        color: Color(0xffffbc73),
+      ),
+      CoverEffect(
+        CoverEffectKind.glow,
+        at: Offset(208, 241),
+        size: 12,
+        strength: .56,
+        color: Color(0xffffc388),
+        phase: 1.8,
       ),
     ],
   ),
 
-  // Подальше от шума — lift the velvet lid about its rear hinge.
-  'u6CbAmMlH0wBWDV7IPit': CoverScene(period: 6, hingedCase: true),
+  // The feather catches a light draft; the velvet cushion is still.
+  'gkgBQSSVsX8KG74xHDHx': CoverScene(
+    period: 5.8,
+    parts: [
+      CoverPart(
+        shape: CoverShape.polygon([
+          Offset(0, 0),
+          Offset(350, 0),
+          Offset(350, 192),
+          Offset(0, 192),
+        ]),
+        pivot: Offset(92, 173),
+        shift: Offset(5, -5),
+        degrees: 5.6,
+        travel: CoverTravel.drift,
+      ),
+    ],
+  ),
 
-  // Тепло в ладонях — warmth travels through the two pieces of amber.
-  'jm8SxlyHPrcWnxeDzapR': CoverScene(
-    period: 6,
-    tiltDegrees: 3.2,
-    tiltPivot: Offset(175, 298),
+  // One moving reflection crosses the separate panes of the evening window.
+  'Q2hvhy5ACR3qTUWRqXiN': CoverScene(
+    period: 6.8,
+    effects: [
+      CoverEffect(
+        CoverEffectKind.eveningWindowReflection,
+        at: Offset(104, 171),
+        to: Offset(224, 157),
+        size: 39,
+        strength: .68,
+        color: Color(0xffffe0b8),
+        phase: -.95,
+      ),
+    ],
+  ),
+
+  // Warmth on the lantern glass follows the candle inside it.
+  'end-the-day': CoverScene(
+    period: 7.2,
+    flameBounds: Rect.fromLTRB(140, 177, 205, 237),
     effects: [
       CoverEffect(
         CoverEffectKind.glow,
-        at: Offset(133, 216),
-        to: Offset(175, 183),
-        size: 27,
-        strength: .93,
-        color: Color(0xffffbd68),
+        at: Offset(173, 216),
+        size: 52,
+        strength: .70,
+        color: Color(0xffffad54),
       ),
+    ],
+  ),
+
+  // Подальше от шума — the lid opens over the still velvet base.
+  'u6CbAmMlH0wBWDV7IPit': CoverScene(period: 6.8, velvetCase: true),
+
+  // Тепло в ладонях — steam curls up from the tea.
+  'jm8SxlyHPrcWnxeDzapR': CoverScene(
+    period: 5.8,
+    effects: [
       CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(196, 233),
-        to: Offset(223, 214),
-        size: 20,
-        strength: .88,
-        color: Color(0xffffd18b),
-        phase: 3.14,
+        CoverEffectKind.risingSteam,
+        at: Offset(174, 137),
+        to: Offset(159, 23),
+        size: 29,
+        strength: .96,
+        color: Color(0xffffebf6),
       ),
     ],
   ),
 
   // Пока греется чайник — steam emerges directly from the spout.
   'lbf64Djr0E6Ea3KLBqRa': CoverScene(
-    period: 4,
+    period: 5.4,
     effects: [
       CoverEffect(
-        CoverEffectKind.kettleSteam,
-        at: Offset(284, 173),
-        to: Offset(296, 39),
-        size: 19,
-        strength: .95,
-        color: Color(0xffffeee4),
+        CoverEffectKind.risingSteam,
+        at: Offset(285, 174),
+        to: Offset(274, 28),
+        size: 29,
+        strength: .94,
+        color: Color(0xffffe9f8),
       ),
     ],
   ),
 
-  // Вечер между страниц — only the free end of the ribbon can move.
-  'RMU7rfxrXT8WgXvcb4l7': CoverScene(
-    period: 4.8,
-    parts: [
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(211, 267),
-          Offset(250, 267),
-          Offset(273, 304),
-          Offset(213, 304),
-        ]),
-        pivot: Offset(228, 267),
-        horizontalShear: .45,
-        verticalScale: .055,
-      ),
-    ],
-    effects: [
-      CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(147, 185),
-        size: 24,
-        strength: .28,
-        color: Color(0xffffd1a2),
-      ),
-    ],
-  ),
+  // Вечер между страниц — one sheet turns above the swaying bookmark.
+  'RMU7rfxrXT8WgXvcb4l7': CoverScene(period: 7.2, turnPage: true),
 
-  // Прогулка в своём ритме — each heel rolls over its own planted toe.
-  'vhbT71sWOrtPb09BCGJf': CoverScene(
-    period: 4.8,
-    parts: [
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(30, 140),
-          Offset(212, 140),
-          Offset(212, 197),
-          Offset(202, 204),
-          Offset(184, 216),
-          Offset(172, 223),
-          Offset(159, 237),
-          Offset(147, 252),
-          Offset(139, 269),
-          Offset(134, 280),
-          Offset(30, 280),
-        ]),
-        pivot: Offset(82, 255),
-        degrees: 4,
-        shift: Offset(3, 1),
-        travel: CoverTravel.ease,
-      ),
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(212, 140),
-          Offset(310, 140),
-          Offset(310, 322),
-          Offset(134, 322),
-          Offset(134, 280),
-          Offset(139, 269),
-          Offset(147, 252),
-          Offset(159, 237),
-          Offset(172, 223),
-          Offset(184, 216),
-          Offset(202, 204),
-          Offset(212, 197),
-        ]),
-        pivot: Offset(168, 281),
-        degrees: -4,
-        shift: Offset(-2, -1),
-        travel: CoverTravel.ease,
-      ),
-    ],
-  ),
-
-  // Взгляд вдаль — the hills slide at different depths inside the glass.
+  // Взгляд вдаль — two wisps drift over the hills inside the glass.
   '5kgmKpVpsoFUO6RRiO4n': CoverScene(
-    period: 8,
-    deformation: CoverDeformation.horizon,
+    period: 7.2,
+    effectsOnSubject: true,
+
     effects: [
       CoverEffect(
-        CoverEffectKind.glint,
-        at: Offset(204, 70),
-        to: Offset(251, 113),
-        size: 21,
-        strength: .48,
-        color: Color(0xffffe2db),
+        CoverEffectKind.horizonMist,
+        at: Offset(116, 94),
+        to: Offset(221, 90),
+        size: 52,
+        strength: .51,
+        color: Color(0xffffd9ce),
       ),
       CoverEffect(
-        CoverEffectKind.glow,
-        at: Offset(243, 149),
-        size: 17,
-        strength: .24,
-        color: Color(0xffffc6ab),
-        phase: 2.1,
+        CoverEffectKind.horizonMist,
+        at: Offset(142, 119),
+        to: Offset(206, 116),
+        size: 43,
+        strength: .37,
+        color: Color(0xffffe7cc),
+        phase: 2.35,
+      ),
+      CoverEffect(
+        CoverEffectKind.sheen,
+        at: Offset(208, 64),
+        to: Offset(249, 103),
+        size: 18,
+        strength: .57,
+        color: Color(0xffffe2db),
+        phase: 1.25,
       ),
     ],
   ),
 
-  // The moon hangs from its top ring; the star trails on a second joint.
+  // Тихий край дня — the pendant settles into a slow swing from its loop.
   'yliaOclUECyQlRnFec77': CoverScene(
-    period: 5.6,
-    tiltPivot: Offset(175, 24),
-    tiltDegrees: 5,
+    period: 7.6,
     parts: [
       CoverPart(
         shape: CoverShape.polygon([
-          Offset(138, 258),
-          Offset(212, 258),
-          Offset(212, 331),
-          Offset(138, 331),
+          Offset(0, 0),
+          Offset(350, 0),
+          Offset(350, 350),
+          Offset(0, 350),
         ]),
-        pivot: Offset(175, 258),
-        degrees: 7,
-        phase: -.65,
+        pivot: Offset(175, 63),
+        degrees: 5,
       ),
     ],
   ),
 
-  // В своём темпе — the shell gently rocks around its grounded lower point.
-  'own-pace': CoverScene(
-    period: 7.2,
-    tiltPivot: Offset(151, 278),
-    tiltDegrees: 5,
-    effects: [
-      CoverEffect(
-        CoverEffectKind.shellLustre,
-        at: Offset(174, 190),
-        color: Color(0xffffe3cb),
-        size: 14,
-      ),
-    ],
-  ),
-
-  // Место для отдыха — a breeze runs from the suspension ring down both curtains.
+  // Warm light from the side window crosses the velvet back and seat.
   'allow-rest': CoverScene(
-    period: 7.6,
-    deformation: CoverDeformation.canopy,
+    period: 6.8,
+    effectsOnSubject: true,
     effects: [
       CoverEffect(
-        CoverEffectKind.windowLight,
-        at: Offset(142, 85),
-        to: Offset(79, 227),
-        size: 15,
-        strength: .34,
-        color: Color(0xffffd4ac),
+        CoverEffectKind.velvetLight,
+        at: Offset(82, 125),
+        to: Offset(206, 140),
+        size: 48,
+        strength: .33,
+        color: Color(0xffffc89d),
       ),
-      CoverEffect(
-        CoverEffectKind.windowLight,
-        at: Offset(195, 81),
-        to: Offset(267, 227),
-        size: 14,
-        strength: .29,
-        color: Color(0xffffbf9d),
-        phase: 1.6,
+    ],
+  ),
+
+  // В своём темпе — the shell rocks while light follows its spiral.
+  'own-pace': CoverScene(
+    period: 6.8,
+    parts: [
+      CoverPart(
+        shape: CoverShape.polygon([
+          Offset(0, 0),
+          Offset(350, 0),
+          Offset(350, 350),
+          Offset(0, 350),
+        ]),
+        pivot: Offset(170, 278),
+        degrees: 6.5,
+        effects: [
+          CoverEffect(
+            CoverEffectKind.shellLustre,
+            at: Offset.zero,
+            size: 20,
+            strength: .82,
+            color: Color(0xffffe8d2),
+          ),
+        ],
       ),
     ],
   ),

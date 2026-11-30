@@ -1,6 +1,7 @@
-import 'package:asteria_app/features/affirmation/player/body_motion_artwork.dart';
+import 'package:asteria_app/core/ui_kit/widgets/practice_pencil.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_journal_story.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_lighthouse.dart';
+import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_practice_fan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,77 +63,78 @@ void main() {
   });
 
   testWidgets(
-    'three covers lead to the real practice description and a saved note',
+    'the deck selects a recording and carries the written thought into My notes',
     (tester) async {
       await fixture.host(
         tester,
         const IntroJournalStory.practice(active: true),
       );
-      final scene = find.byType(IntroJournalStory);
-      expect(
-        find.descendant(of: scene, matching: find.byType(GestureDetector)),
-        findsNothing,
-      );
       for (var i = 0; i < 3; i++) {
         expect(stage('intro-practice-cover-$i'), findsOneWidget);
       }
-      final centers = List.generate(
-        3,
-        (i) => tester.getCenter(stage('intro-practice-cover-$i')).dx,
-      );
-      expect(centers.toSet().length, 3);
-      final coffee = find.descendant(
-        of: stage('intro-practice-cover-2'),
-        matching: find.byType(BodyMotionArtwork),
-      );
-      final startingPhase = tester.widget<BodyMotionArtwork>(coffee).phase;
-      expect(stage('intro-practice-selected-0'), findsOneWidget);
-      expect(stage('intro-practice-description'), findsNothing);
-      await tester.pump(const Duration(milliseconds: 2300));
-      expect(stage('intro-practice-selected-1'), findsOneWidget);
-      expect(
-        tester.widget<BodyMotionArtwork>(coffee).phase,
-        greaterThan(startingPhase),
-      );
-      await tester.pump(const Duration(milliseconds: 1700));
-      expect(stage('intro-practice-selected-2'), findsOneWidget);
-      expect(stage('intro-practice-description'), findsNothing);
-      await tester.pump(const Duration(seconds: 2));
-      expect(stage('intro-practice-description'), findsOneWidget);
-      expect(find.textContaining('Переведи внимание с дел'), findsOneWidget);
-      expect(find.text('10 мин · Сидя · без инвентаря'), findsOneWidget);
-      expect(stage('intro-practice-note'), findsNothing);
+      String frontArt() {
+        final fan = tester.widget<IntroPracticeFan>(
+          find.byType(IntroPracticeFan),
+        );
+        return fan.covers[fan.cursor.round()].art;
+      }
+
+      expect(find.text('Утро без спешки'), findsOneWidget);
+      expect(frontArt(), endsWith('hand_with_star.webp'));
+      expect(stage('intro-practice-notes-guide'), findsNothing);
       await tester.pump(const Duration(seconds: 3));
-      expect(find.text('Добавить заметку'), findsOneWidget);
-      expect(stage('intro-practice-result'), findsNothing);
+      expect(find.text('Рабочий день закончился'), findsOneWidget);
+      expect(frontArt(), endsWith('workday-is-over.webp'));
+      expect(find.text('Практики → Медитации'), findsOneWidget);
+      expect(find.textContaining('Начать практику'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
-      expect(stage('intro-practice-result'), findsOneWidget);
-      expect(find.textContaining('«Мои заметки»'), findsOneWidget);
+      expect(find.byType(PracticePencil), findsOneWidget);
+      expect(find.textContaining('запиши, что чувствуешь'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(frontArt(), IntroPracticeFan.paperArt);
+      expect(find.text('Новая заметка'), findsOneWidget);
+      const thought = 'Плечи расслабились. Почту проверю завтра.';
+      expect(find.textContaining('Плечи'), findsOneWidget);
+      expect(find.text(thought), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text(thought), findsOneWidget);
+      expect(find.text('Сохранить заметку'), findsOneWidget);
+      final mark = stage('intro-note-save-mark');
+      double markOpacity() => tester
+          .widget<Opacity>(
+            find.descendant(of: mark, matching: find.byType(Opacity)),
+          )
+          .opacity;
+      expect(markOpacity(), 0);
+      await tester.pump(const Duration(milliseconds: 1110));
+      expect(markOpacity(), inExclusiveRange(0.0, 1.0));
+      await tester.pump(const Duration(milliseconds: 890));
+      expect(markOpacity(), 1);
+      expect(find.text('Практики → Мои заметки'), findsOneWidget);
+      expect(find.text(thought), findsOneWidget);
+      expect(find.textContaining('перечитай заметку'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
   );
 
-  testWidgets(
-    'reduced motion shows all covers, the guide and the note together',
-    (tester) async {
-      await fixture.host(
-        tester,
-        const IntroJournalStory.practice(active: true),
-        reduced: true,
-        textScale: 2,
-      );
-      final coffee = find.byType(BodyMotionArtwork);
-      final phase = tester.widget<BodyMotionArtwork>(coffee).phase;
-      await tester.pump(const Duration(seconds: 2));
-      expect(tester.widget<BodyMotionArtwork>(coffee).phase, phase);
-      expect(stage('intro-practice-cover-0'), findsOneWidget);
-      expect(stage('intro-practice-cover-1'), findsOneWidget);
-      expect(stage('intro-practice-cover-2'), findsOneWidget);
-      expect(stage('intro-practice-description'), findsOneWidget);
-      expect(stage('intro-practice-result'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('reduced motion shows the illustrated outcome and pencil hint', (
+    tester,
+  ) async {
+    await fixture.host(
+      tester,
+      const IntroJournalStory.practice(active: true),
+      reduced: true,
+      textScale: 2,
+    );
+    expect(find.text('Рабочий день закончился'), findsOneWidget);
+    expect(find.textContaining('Нажми на карандаш'), findsOneWidget);
+    expect(find.text('Практики → Мои заметки'), findsOneWidget);
+    expect(
+      find.text('Плечи расслабились. Почту проверю завтра.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -1,6 +1,9 @@
 import 'dart:io';
+
 import 'package:asteria_app/features/affirmation/player/affirmation_player_screen.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_next_button.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_story.dart';
 import 'package:asteria_app/app/data/repositories/app_settings/app_settings_repository.dart';
@@ -170,9 +173,8 @@ void main() {
     try {
       expect(
         find.bySemanticsLabel(
-          AppLocalizations.of(
-            tester.element(find.byType(OnboardingScreen)),
-          ).introProgress(1, _pageCount),
+          AppLocalizations.of(tester.element(find.byType(OnboardingScreen)))
+              .introProgress(1, _pageCount),
         ),
         findsOneWidget,
       );
@@ -204,7 +206,7 @@ void main() {
         expect(bloc.state.currentPageIndex, page);
         final context = tester.element(find.byType(OnboardingScreen));
         expect(
-          find.text(AppLocalizations.of(context).introStart),
+          find.text(AppLocalizations.of(context).commonContinue),
           page == _lastPage ? findsOneWidget : findsNothing,
         );
         expect(settings.onboardingWrites, isEmpty);
@@ -219,7 +221,18 @@ void main() {
         );
         if (page == _lastPage) {
           expect(
-            find.byKey(const ValueKey('intro-practice-result')),
+            find.text(
+              AppLocalizations.of(context).onboardingPracticeDescription,
+            ),
+            findsOneWidget,
+          );
+          expect(find.text('Note saved'), findsNothing);
+          expect(
+            find.byKey(const ValueKey('intro-practice-notes-guide')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('intro-practice-description')),
             findsOneWidget,
           );
           expect(
@@ -614,9 +627,8 @@ void main() {
         );
         final content = find.byKey(const ValueKey('onboarding-content-0'));
         final viewport = tester.getRect(content);
-        final title = AppLocalizations.of(
-          tester.element(content),
-        ).onboardingPage1Title;
+        final title = AppLocalizations.of(tester.element(content))
+            .onboardingPage1Title;
         for (final (time, key) in [
           (4800, 'intro-day-advice'),
           (9000, 'intro-calendar-reminder'),
@@ -667,7 +679,7 @@ void main() {
           find.byKey(const ValueKey('intro-day-result')),
           find.byKey(const ValueKey('intro-natal-tarot-result')),
           find.byKey(const ValueKey('intro-dream-result')),
-          find.byKey(const ValueKey('intro-practice-result')),
+          find.byKey(const ValueKey('intro-practice-description')),
         ];
         final issues = <String>[];
         for (var page = 0; page < _pageCount; page++) {
@@ -687,8 +699,11 @@ void main() {
               (7200, 'intro-dream-reading'),
             ],
             _ => [
-              (5700, 'intro-practice-description'),
-              (9150, 'intro-practice-note'),
+              (1000, 'intro-practice-description'),
+              (3500, 'intro-practice-guide'),
+              (7800, 'intro-practice-guide'),
+              (11200, 'intro-practice-notes-guide'),
+              (16800, 'intro-practice-notes-guide'),
             ],
           };
           final viewport = tester.getRect(
@@ -772,8 +787,7 @@ void main() {
         expect(
           issues,
           isEmpty,
-          reason:
-              'Autoplay must display the full result before leaving; scrolling must not be required',
+          reason: 'Autoplay must display the full result before leaving; scrolling must not be required',
         );
         expect(completions, 1);
         expect(tester.takeException(), isNull);
@@ -1176,9 +1190,8 @@ Future<void> _saveReviewImage(
       '/private/tmp/asteria-design-review/onboarding-v2',
     );
     await directory.create(recursive: true);
-    await File(
-      '${directory.path}/$name.png',
-    ).writeAsBytes(bytes!.buffer.asUint8List());
+    await File('${directory.path}/$name.png')
+        .writeAsBytes(bytes!.buffer.asUint8List());
   });
 }
 
@@ -1296,7 +1309,7 @@ Finder _cta(WidgetTester tester) {
       .currentPage;
   return find.text(
     index == _lastPage
-        ? AppLocalizations.of(context).introStart
+        ? AppLocalizations.of(context).commonContinue
         : OnboardingLocalization().nextButton(context),
   );
 }

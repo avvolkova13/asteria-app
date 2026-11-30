@@ -4,6 +4,7 @@ import 'package:asteria_app/core/ui_kit/card_radii.dart';
 import 'package:asteria_app/core/ui_kit/ui_kit.dart';
 import 'package:asteria_app/core/ui_kit/widgets/card_lens_decoration.dart';
 import 'package:asteria_app/features/affirmation/player/body_motion_artwork.dart';
+import 'package:asteria_app/features/affirmation/player/paper_writing_motion.dart';
 import 'package:asteria_app/features/affirmation/player/player_artwork.dart'
     show PracticeScene;
 import 'package:asteria_app/features/affirmation/player/player_subject_motion.dart';
@@ -21,8 +22,14 @@ class IntroPracticeFan extends StatelessWidget {
     required this.time,
     required this.still,
     required this.covers,
+    this.writingSeconds = 0,
+    this.extraHeight = 0,
   }) : assert(covers.length == 3);
 
+  static const paperArt =
+      'assets/images/affirmation/motion/subjects/cover-Xe0Urlp7kqRChzBxz5Ym.webp';
+  final double writingSeconds;
+  final double extraHeight;
   final double cursor;
   final double time;
   final bool still;
@@ -45,7 +52,10 @@ class IntroPracticeFan extends StatelessWidget {
       builder: (context, bounds) {
         final spread = math.min(bounds.maxWidth, 440.0);
         final width = spread * .49;
-        final height = math.min(width * .94, compact ? 86.0 : 142.0);
+        final height = math.min(
+          width * .94,
+          compact ? 86.0 : 142.0 + extraHeight,
+        );
         // Leave room for the slanted outer rim throughout the orbit.
         double horizontalOffset(int i) {
           final tilt = math.sin(angles[i]) * .115;
@@ -123,6 +133,11 @@ class IntroPracticeFan extends StatelessWidget {
                                         math.pi *
                                         (still ? 0 : time) /
                                         PracticeScene.dusk.period,
+                                  )
+                                : covers[i].art == paperArt && !still
+                                ? PaperWritingArtwork(
+                                    asset: paperArt,
+                                    seconds: writingSeconds,
                                   )
                                 : Image.asset(
                                     covers[i].art,

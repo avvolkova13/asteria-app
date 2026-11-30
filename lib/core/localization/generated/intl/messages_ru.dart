@@ -1582,10 +1582,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Можно выдохнуть",
     ),
     "onboardingPracticeDescription": MessageLookupByLibrary.simpleMessage(
-      "Как переключиться после работы?",
+      "Ноутбук закрыт, а мысли всё ещё на работе?",
     ),
     "onboardingPracticeTitle": MessageLookupByLibrary.simpleMessage(
-      "Минута для себя",
+      "Практики и заметки",
     ),
     "onboardingPreviewAffirmation": MessageLookupByLibrary.simpleMessage(
       "Моя внутренняя сила растёт с каждым вдохом, наполняя меня уверенностью и спокойствием в любые моменты жизни.",

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-enum CoverDeformation { horizon, canopy }
-
 enum CoverTravel { swing, ease, spin, drift }
 
 enum CoverEffectKind {
@@ -10,7 +8,7 @@ enum CoverEffectKind {
   sheen,
   crescentLustre,
   steam,
-  kettleSteam,
+  risingSteam,
   flow,
   sand,
   pour,
@@ -20,6 +18,9 @@ enum CoverEffectKind {
   flicker,
   wave,
   windowLight,
+  velvetLight,
+  eveningWindowReflection,
+  horizonMist,
 }
 
 class CoverScene {
@@ -29,11 +30,12 @@ class CoverScene {
     this.translucent = const [],
     this.translucentOpacity = 1,
     this.rotaryDial = false,
+    this.velvetCase = false,
+    this.turnPage = false,
+    this.canopy = false,
     this.draftPencil = false,
-    this.hingedCase = false,
-    this.deformation,
     this.tiltDegrees = 0,
-    this.tiltPivot,
+    this.flameBounds,
     this.parts = const [],
     this.effects = const [],
   });
@@ -43,11 +45,12 @@ class CoverScene {
   final List<CoverShape> translucent;
   final double translucentOpacity;
   final bool rotaryDial;
+  final bool velvetCase;
+  final bool turnPage;
+  final bool canopy;
   final bool draftPencil;
-  final bool hingedCase;
-  final CoverDeformation? deformation;
   final double tiltDegrees;
-  final Offset? tiltPivot;
+  final Rect? flameBounds;
   final List<CoverPart> parts;
   final List<CoverEffect> effects;
 }
@@ -76,7 +79,6 @@ class CoverPart {
     this.scale = 0,
     this.verticalScale = 0,
     this.horizontalShear = 0,
-    this.fixedClip = false,
   });
 
   final CoverShape shape;
@@ -85,7 +87,6 @@ class CoverPart {
   final Offset shift;
   final double degrees, phase, scale, verticalScale, horizontalShear;
   final CoverTravel travel;
-  final bool fixedClip;
 }
 
 class CoverEffect {
@@ -93,6 +94,7 @@ class CoverEffect {
     this.kind, {
     required this.at,
     this.to,
+    this.clip,
     this.size = 30,
     this.strength = .6,
     this.color = const Color(0xffffddc5),
@@ -102,6 +104,7 @@ class CoverEffect {
   final CoverEffectKind kind;
   final Offset at;
   final Offset? to;
+  final CoverShape? clip;
   final double size, strength, phase;
   final Color color;
 }

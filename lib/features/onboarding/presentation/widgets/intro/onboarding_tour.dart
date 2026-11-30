@@ -283,7 +283,7 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
                           index: _index,
                           totalPages: widget.pages.length,
                           label: _index == widget.pages.length - 1
-                              ? context.l10n.introStart
+                              ? context.l10n.commonContinue
                               : context.l10n.next,
                           onPressed: _index == widget.pages.length - 1
                               ? _finish

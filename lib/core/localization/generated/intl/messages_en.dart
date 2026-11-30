@@ -1558,10 +1558,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "A moment to breathe",
     ),
     "onboardingPracticeDescription": MessageLookupByLibrary.simpleMessage(
-      "How can I unwind after work?",
+      "Laptop closed, but your mind is still at work?",
     ),
     "onboardingPracticeTitle": MessageLookupByLibrary.simpleMessage(
-      "A moment for yourself",
+      "Practices and notes",
     ),
     "onboardingPreviewAffirmation": MessageLookupByLibrary.simpleMessage(
       "My inner strength grows with every breath, filling me with confidence and calm in every moment of life.",

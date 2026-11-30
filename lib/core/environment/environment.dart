@@ -6,9 +6,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 final class Environment {
   const Environment._();
 
-  static const _openAiApiKey = 'OPEN_AI_API_KEY';
-  static const _openAiBaseUrl = 'OPEN_AI_BASE_URL';
-
   static const _moonApiBaseUrl = 'MOON_API_URL';
   static const _moonApiKey = 'MOON_API_KEY';
 
@@ -46,8 +43,6 @@ final class Environment {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  String get openAiApiKey => dotenv.env[_openAiApiKey] ?? '';
-  String get openAiBaseUrl => dotenv.env[_openAiBaseUrl] ?? '';
 
   String get moonApiBaseUrl => dotenv.env[_moonApiBaseUrl] ?? '';
   String get moonApiKey => dotenv.env[_moonApiKey] ?? '';

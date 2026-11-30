@@ -9800,20 +9800,20 @@ class AppLocalizations {
     );
   }
 
-  /// `A moment for yourself`
+  /// `Practices and notes`
   String get onboardingPracticeTitle {
     return Intl.message(
-      'A moment for yourself',
+      'Practices and notes',
       name: 'onboardingPracticeTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `How can I unwind after work?`
+  /// `Laptop closed, but your mind is still at work?`
   String get onboardingPracticeDescription {
     return Intl.message(
-      'How can I unwind after work?',
+      'Laptop closed, but your mind is still at work?',
       name: 'onboardingPracticeDescription',
       desc: '',
       args: [],

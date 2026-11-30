@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:asteria_app/core/ui_kit/widgets/card_lens_decoration.dart';
 import 'package:asteria_app/app/data/models/affirmation/affirmation_model.dart';
 import 'package:asteria_app/core/ui_kit/card_radii.dart';
@@ -196,81 +194,103 @@ class PracticeDeckCard extends StatelessWidget {
   }
 }
 
-/// Fill the card from the original scene, keeping the foreground in the frame.
+/// Frames catalog illustrations and preserves the full height of legacy portraits.
 class PracticeCardArtwork extends StatelessWidget {
   const PracticeCardArtwork({super.key, required this.asset});
   final String asset;
 
-  @override
-  Widget build(BuildContext context) {
-    // The path is a landscape composition with the shoes in its lower third.
-    if (asset.endsWith('cover-vhbT71sWOrtPb09BCGJf.webp')) {
-      return LayoutBuilder(
-        builder: (context, bounds) {
-          if (bounds.maxWidth > bounds.maxHeight * 2.15) {
-            return _fullArtwork();
-          }
-          return SizedBox.expand(
-            child: Image.asset(
-              asset,
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, .65),
-              excludeFromSemantics: true,
-            ),
-          );
-        },
-      );
-    }
-    return _fullArtwork();
-  }
+  // The bundled category portraits are 450 × 675.
+  static const double _portraitAspectRatio = 2 / 3;
 
-  Widget _fullArtwork() {
-    final square = asset.startsWith('assets/images/affirmation/cover-');
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
+  static const _layeredCovers = {
+    'assets/images/affirmation/cover-jm8SxlyHPrcWnxeDzapR.webp',
+    'assets/images/affirmation/cover-yliaOclUECyQlRnFec77.webp',
+    'assets/images/affirmation/cover-vhbT71sWOrtPb09BCGJf.webp',
+    'assets/images/affirmation/cover-AHICl7F381lItjTdo0JX.webp',
+    'assets/images/affirmation/cover-end-the-day.webp',
+    'assets/images/affirmation/cover-JkdxrsDTLLC3PcvxkmJs.webp',
+    'assets/images/affirmation/cover-km6gqT17HfO35Q4t0WQo.webp',
+  };
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (_layeredCovers.contains(asset)) {
+        final filename = asset.split('/').last;
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(-.12, .32),
+              radius: .82,
+              colors: [
+                AppColorsDark.secondary,
+                AppColorsDark.modal,
+                AppColors.deepPurple,
+              ],
+              stops: [0, .56, 1],
+            ),
+          ),
+          child: Center(
+            child: FractionallySizedBox(
+              heightFactor: .82,
+              widthFactor: .85,
+              child: Image.asset(
+                'assets/images/affirmation/motion/subjects/$filename',
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        );
+      }
+
+      final height = constraints.maxHeight;
+      final width = asset.startsWith('assets/images/affirmation/cover-')
+          ? height
+          : height * _portraitAspectRatio;
+      Widget portrait() =>
+          Image.asset(asset, fit: BoxFit.contain, excludeFromSemantics: true);
+
+      if (constraints.maxWidth <= width) return portrait();
+
+      Widget margin(Alignment side) => Expanded(
+        child: FittedBox(
+          fit: BoxFit.fill,
+          child: SizedBox(
+            width: 1,
+            height: height,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: side,
+                minWidth: width,
+                maxWidth: width,
+                minHeight: height,
+                maxHeight: height,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage(asset),
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: 18,
-              sigmaY: 18,
-              tileMode: TileMode.clamp,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage(asset),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ),
-          Center(
-            child: AspectRatio(
-              aspectRatio: square ? 1 : 2 / 3,
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: const LinearGradient(
-                  colors: [
-                    Colors.transparent,
-                    Colors.white,
-                    Colors.white,
-                    Colors.transparent,
-                  ],
-                  stops: [0, .12, .88, 1],
-                ).createShader,
-                child: Image.asset(
-                  asset,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ),
-          ),
+          margin(Alignment.centerLeft),
+          SizedBox(width: width, child: portrait()),
+          margin(Alignment.centerRight),
         ],
-      ),
-    );
-  }
+      );
+    },
+  );
 }
 
 class _SwipeHandHint extends StatelessWidget {

@@ -11,9 +11,11 @@ import 'body_motion_artwork.dart';
 import 'compass_motion.dart';
 import 'cover_motion_artwork.dart';
 import 'door_motion.dart';
+import 'lunar_ripple_artwork.dart';
 import 'paper_writing_motion.dart';
 import 'plate_motion.dart';
 import 'player_subject_motion.dart';
+import 'walking_shoes_motion.dart';
 
 const playerArtDirectory = 'assets/images/affirmation';
 
@@ -346,19 +348,8 @@ class _PracticeSceneArtwork extends StatelessWidget {
       PlayerSubjectMotion.shaking => math.max(1, (duration / 10).round()),
       _ => sceneCycles,
     };
-    final driftingMoonSky =
-        art == '$playerArtDirectory/cover-VjpyuyP2LiSbPotxcPjW.webp' ||
-        art == '$playerArtDirectory/cover-JkdxrsDTLLC3PcvxkmJs.webp' ||
-        art == '$playerArtDirectory/cover-en49nDLEdETuFD2AE4kA.webp' ||
-        art == '$playerArtDirectory/cover-AHICl7F381lItjTdo0JX.webp' ||
-        art == '$playerArtDirectory/cover-gkgBQSSVsX8KG74xHDHx.webp' ||
-        art == '$playerArtDirectory/cover-Q2hvhy5ACR3qTUWRqXiN.webp';
     final skyCycles = switch ((motion, scene)) {
       (PlayerSubjectMotion.shaking, _) => math.max(1, (duration / 40).round()),
-      (_, PracticeScene.moon) when driftingMoonSky => math.max(
-        1,
-        (duration / 12).round(),
-      ),
       (_, PracticeScene.moon) => math.max(1, (duration / 30).round()),
       _ => math.max(1, (sceneCycles / 2).round()),
     };
@@ -380,9 +371,7 @@ class _PracticeSceneArtwork extends StatelessWidget {
                   if (showBackground && scene == PracticeScene.moon)
                     Transform.translate(
                       offset: Offset(
-                        -bounds.maxWidth *
-                            (driftingMoonSky ? .083 : .045) *
-                            math.sin(backgroundPhase),
+                        -bounds.maxWidth * .045 * math.sin(backgroundPhase),
                         bounds.maxHeight *
                             .012 *
                             math.sin(backgroundPhase - .5),
@@ -427,7 +416,6 @@ class _PracticeSceneArtwork extends StatelessWidget {
                                   ) =>
                             _CoverForeground(
                               cover: art,
-                              phase: phase,
                               seconds: seconds,
                             ),
                           null when art != null => Image.asset(
@@ -489,14 +477,10 @@ class _LayeredAtmosphere extends CustomPainter {
 }
 
 class _CoverForeground extends StatelessWidget {
-  const _CoverForeground({
-    required this.cover,
-    required this.phase,
-    required this.seconds,
-  });
+  const _CoverForeground({required this.cover, required this.seconds});
 
   final String cover;
-  final double phase, seconds;
+  final double seconds;
 
   @override
   Widget build(BuildContext context) {
@@ -541,14 +525,17 @@ class _CoverForeground extends StatelessWidget {
     if (filename == 'cover-aivVFq7TD00qsfLg4VzX.webp') {
       return PlateMotionArtwork(asset: subject, seconds: seconds);
     }
-    if (filename == 'cover-Xe0Urlp7kqRChzBxz5Ym.webp') {
-      return PaperWritingArtwork(asset: subject, seconds: seconds);
-    }
     if (filename == 'cover-choose-yourself.webp') {
       return CompassMotionArtwork(asset: subject, seconds: seconds);
     }
+    if (filename == 'cover-Xe0Urlp7kqRChzBxz5Ym.webp') {
+      return PaperWritingArtwork(asset: subject, seconds: seconds);
+    }
     if (filename == 'cover-km6gqT17HfO35Q4t0WQo.webp') {
-      return CustomPaint(painter: _LunarRipple(phase));
+      return LunarRippleArtwork(asset: subject, seconds: seconds);
+    }
+    if (filename == 'cover-vhbT71sWOrtPb09BCGJf.webp') {
+      return WalkingShoesArtwork(asset: subject, seconds: seconds);
     }
     final id = filename.substring(
       'cover-'.length,
@@ -616,7 +603,8 @@ class _BellClip extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(_BellClip old) => inverse != old.inverse;
+  bool shouldReclip(_BellClip old) =>
+      inverse != old.inverse;
 }
 
 class _CraneGiftArtwork extends StatelessWidget {
@@ -757,48 +745,6 @@ class _RibbonStoneClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(_RibbonStoneClipper oldClipper) =>
       oldClipper.stone != stone;
-}
-
-class _LunarRipple extends CustomPainter {
-  const _LunarRipple(this.phase);
-
-  final double phase;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * .5, size.height * .53);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    for (var ring = 0; ring < 5; ring++) {
-      final travel = (phase / (2 * math.pi) + ring / 5 + .12) % 1;
-      final radius = size.width * (.035 + .43 * travel);
-      final opacity = math.pow(math.sin(math.pi * travel), 1.4).toDouble();
-      final oval = Rect.fromCenter(
-        center: center.translate(0, radius * .095),
-        width: radius * 2,
-        height: radius * .52,
-      );
-      paint
-        ..color = const Color(0xFFDAABE8).withValues(alpha: .22 * opacity)
-        ..strokeWidth = 3
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
-      canvas.drawOval(oval, paint);
-      paint
-        ..color = const Color(0xFFECC4F3).withValues(alpha: .52 * opacity)
-        ..strokeWidth = 1.05
-        ..maskFilter = null;
-      canvas.drawOval(oval, paint);
-      paint
-        ..color = const Color(0xFFFFDBF5).withValues(alpha: .38 * opacity)
-        ..strokeWidth = 1.8;
-      canvas.drawArc(oval, .54, 2.03, false, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LunarRipple oldDelegate) => phase != oldDelegate.phase;
 }
 
 class _SceneAtmosphere extends CustomPainter {

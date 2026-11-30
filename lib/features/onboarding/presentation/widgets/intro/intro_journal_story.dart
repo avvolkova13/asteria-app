@@ -16,7 +16,7 @@ class IntroJournalStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IntroStory(
     active: active,
-    duration: Duration(seconds: dream ? 15 : 16),
+    duration: Duration(seconds: dream ? 15 : 20),
     builder: (context, time, still, _) => dream
         ? IntroDreamJournalScene(time: time, still: still)
         : IntroPracticeShelf(time: time, still: still),
