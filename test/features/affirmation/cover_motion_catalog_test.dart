@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _assetFolder = 'assets/images/affirmation/motion/subjects';
 const _specialized = {
+  '3qnA0Pc1xSUyJ4FieLzR', // Clay mold and casting
+  '2RIYK845VuQLc9nY5BRI', // Weighted ribbon
   'i5x8b2lu1nOvj0VPF8zi', // Linked stones
   'be-kinder', // Rose in the mirror
   '5UgabJFV5M2TiptnhZMm', // Door
@@ -16,6 +18,8 @@ const _specialized = {
   'aivVFq7TD00qsfLg4VzX', // Plate
   'Xe0Urlp7kqRChzBxz5Ym', // Writing pencil
   'choose-yourself', // Compass
+  'Uy6niGFiHzHBHFQWORlQ', // Course compass
+  'NyNDyj8u1W9FPs9mqEJh', // Restored orb
 };
 
 String _asset(String id) => '$_assetFolder/cover-$id.webp';
@@ -32,7 +36,7 @@ void main() {
           asset.substring(prefix.length, asset.length - '.webp'.length),
     };
     expect(subjects, unorderedEquals({..._specialized, ...coverMotions.keys}));
-    expect(coverMotions, hasLength(41));
+    expect(coverMotions, hasLength(37));
   });
 
   testWidgets(

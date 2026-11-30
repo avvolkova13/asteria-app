@@ -28,8 +28,9 @@ class _CompassMotionArtworkState extends State<CompassMotionArtwork> {
   }
 
   void _resolveImage() {
-    final stream = AssetImage(widget.asset)
-        .resolve(createLocalImageConfiguration(context));
+    final stream = AssetImage(
+      widget.asset,
+    ).resolve(createLocalImageConfiguration(context));
     if (_stream?.key == stream.key) return;
     _stream?.removeListener(_listener);
     _stream = stream..addListener(_listener);
@@ -150,4 +151,113 @@ class _CompassPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CompassPainter oldDelegate) =>
       oldDelegate.texture != texture || oldDelegate.angle != angle;
+}
+
+class CourseCompassArtwork extends StatelessWidget {
+  const CourseCompassArtwork({
+    super.key,
+    required this.asset,
+    required this.seconds,
+  });
+
+  final String asset;
+  final double seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = MediaQuery.disableAnimationsOf(context)
+        ? 0.0
+        : (seconds % 10) / 10;
+    final turn =
+        const Interval(
+          .04,
+          .38,
+          curve: Curves.easeInOutCubic,
+        ).transform(phase) -
+        const Interval(.56, .94, curve: Curves.easeInOutCubic).transform(phase);
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: CustomPaint(
+          foregroundPainter: _CourseNeedle(-.48 + 1.14 * turn),
+          child: Image.asset(
+            asset,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CourseNeedle extends CustomPainter {
+  const _CourseNeedle(this.angle);
+
+  final double angle;
+  static final _north = Path()
+    ..moveTo(0, -70)
+    ..lineTo(10, 0)
+    ..lineTo(-10, 0)
+    ..close();
+  static final _south = Path()
+    ..moveTo(0, 55)
+    ..lineTo(10, 0)
+    ..lineTo(-10, 0)
+    ..close();
+  static const _facets = [
+    [Color(0xffffdf9e), Color(0xffbd7b48), Color(0xff7e482e)],
+    [Color(0xff8a5b9b), Color(0xff492952), Color(0xff341e44)],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..scale(size.width / 350)
+      ..translate(174, 175)
+      ..rotate(angle);
+    for (final (index, face) in [_north, _south].indexed) {
+      canvas.drawShadow(face, const Color(0x77391b34), 2.5, true);
+      canvas.drawPath(
+        face,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(-10, 0),
+            const Offset(10, 0),
+            _facets[index],
+            const [0, .5, 1],
+          ),
+      );
+      canvas.drawPath(
+        face,
+        Paint()
+          ..color = const Color(0xffaa764b)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .7,
+      );
+    }
+    canvas
+      ..restore()
+      ..save()
+      ..scale(size.width / 350)
+      ..drawCircle(
+        const Offset(174, 175),
+        5.7,
+        Paint()..color = const Color(0xff815233),
+      )
+      ..drawCircle(
+        const Offset(174, 175),
+        4.7,
+        Paint()
+          ..shader = ui.Gradient.radial(const Offset(173, 173.7), 7, const [
+            Color(0xffffe6b2),
+            Color(0xffc88e54),
+          ]),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_CourseNeedle oldDelegate) => oldDelegate.angle != angle;
 }

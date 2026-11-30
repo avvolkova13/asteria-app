@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 enum CoverDeformation { horizon, canopy }
 
-enum CoverTravel { swing, ease, spin }
+enum CoverTravel { swing, ease, spin, drift }
 
 enum CoverEffectKind {
   glow,
   glint,
+  sheen,
+  crescentLustre,
   steam,
   kettleSteam,
   flow,
@@ -16,7 +18,6 @@ enum CoverEffectKind {
   shellEcho,
   shellLustre,
   flicker,
-  flowerSketch,
   wave,
   windowLight,
 }
@@ -24,6 +25,11 @@ enum CoverEffectKind {
 class CoverScene {
   const CoverScene({
     required this.period,
+    this.effectsOnSubject = false,
+    this.translucent = const [],
+    this.translucentOpacity = 1,
+    this.rotaryDial = false,
+    this.draftPencil = false,
     this.hingedCase = false,
     this.deformation,
     this.tiltDegrees = 0,
@@ -33,6 +39,11 @@ class CoverScene {
   });
 
   final double period;
+  final bool effectsOnSubject;
+  final List<CoverShape> translucent;
+  final double translucentOpacity;
+  final bool rotaryDial;
+  final bool draftPencil;
   final bool hingedCase;
   final CoverDeformation? deformation;
   final double tiltDegrees;
@@ -56,6 +67,7 @@ class CoverShape {
 class CoverPart {
   const CoverPart({
     required this.shape,
+    this.effects = const [],
     required this.pivot,
     this.shift = Offset.zero,
     this.degrees = 0,
@@ -68,6 +80,7 @@ class CoverPart {
   });
 
   final CoverShape shape;
+  final List<CoverEffect> effects;
   final Offset pivot;
   final Offset shift;
   final double degrees, phase, scale, verticalScale, horizontalShear;

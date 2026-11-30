@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'player_subject_motion.dart';
 
 part 'calm_motion.dart';
+part 'casting_motion.dart';
 part 'creative_motion.dart';
 part 'lunar_motion.dart';
 part 'pomegranate_motion.dart';
 part 'rose_reflection.dart';
+part 'restored_orb.dart';
 part 'abacus.dart';
 part 'fig_leaves.dart';
 part 'linked_stones.dart';
@@ -182,6 +184,7 @@ abstract final class _SubjectMesh {
     ui.Image texture,
     List<Offset> posed, {
     List<Offset>? textureCoordinates,
+    BlendMode blendMode = BlendMode.srcOver,
   }) {
     final mesh = ui.Vertices(
       ui.VertexMode.triangles,
@@ -196,7 +199,13 @@ abstract final class _SubjectMesh {
       Matrix4.identity().storage,
       filterQuality: FilterQuality.medium,
     );
-    canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+    canvas.drawVertices(
+      mesh,
+      BlendMode.srcOver,
+      Paint()
+        ..shader = shader
+        ..blendMode = blendMode,
+    );
     mesh.dispose();
     shader.dispose();
   }

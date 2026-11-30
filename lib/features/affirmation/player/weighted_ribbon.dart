@@ -15,7 +15,7 @@ class WeightedRibbonArtwork extends StatelessWidget {
     asset: asset,
     phase: MediaQuery.disableAnimationsOf(context)
         ? 0
-        : seconds * math.pi / 2.4,
+        : (seconds % 6.8) * 2 * math.pi / 6.8,
     painter: _WeightedRibbon.new,
   );
 }
@@ -34,7 +34,7 @@ class _WeightedRibbon extends CustomPainter {
   static Offset _wave(Offset p) {
     if (p.dx <= 105 || p.dx >= 245) return Offset.zero;
     final u = (p.dx - 105) / 140;
-    final amplitude = 13 * math.pow(math.sin(math.pi * u), 2);
+    final amplitude = 8 * math.pow(math.sin(math.pi * u), 2);
     final lag = (u - .5) * math.pi;
     return Offset(amplitude * math.cos(lag), amplitude * math.sin(lag));
   }

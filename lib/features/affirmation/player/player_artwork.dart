@@ -64,12 +64,22 @@ class _PlayerArtworkState extends State<PlayerArtwork>
   PlayerSubjectMotion? get _motion => PlayerSubjectMotion.forAsset(
     widget.portraitAsset ?? widget.subjectAsset ?? widget.scene.asset,
   );
-  bool get _hasLunarAmbientMotion => switch (_motion) {
-    PlayerSubjectMotion.moonClouds ||
-    PlayerSubjectMotion.fullMoon ||
-    PlayerSubjectMotion.orb => true,
-    _ => false,
-  };
+  bool get _hasAmbientMotion {
+    final subject = widget.portraitAsset ?? widget.subjectAsset;
+    if (widget.showSubject &&
+        const {
+          'cover-DWuLPUAlzUUXyCPulH13.webp',
+          'cover-SjgtsPxXKEponVBlYiD6.webp',
+        }.contains(subject?.split('/').last)) {
+      return true;
+    }
+    return switch (_motion) {
+      PlayerSubjectMotion.moonClouds ||
+      PlayerSubjectMotion.fullMoon ||
+      PlayerSubjectMotion.orb => true,
+      _ => false,
+    };
+  }
 
   late final Ticker _ticker = createTicker(_tick);
   final _time = ValueNotifier(0.0);
@@ -136,16 +146,16 @@ class _PlayerArtworkState extends State<PlayerArtwork>
         _loadAtmosphere();
       }
     }
-    if (!_hasLunarAmbientMotion &&
+    if (!_hasAmbientMotion &&
         oldWidget.previewMotion &&
         !widget.previewMotion) {
       _previewOffset = _time.value - oldWidget.position.inMilliseconds / 1000;
     }
-    // Lunar ambience has its own continuous clock; audio updates and seeking
-    // must not freeze or rewind the sky, cloud drift or the slow lunar light.
-    if (oldWidget.portraitAsset != widget.portraitAsset ||
+    // Ambient artwork has its own clock, independent of playback and seeking.
+    if (oldWidget.showSubject != widget.showSubject ||
+        oldWidget.portraitAsset != widget.portraitAsset ||
         oldWidget.subjectAsset != widget.subjectAsset ||
-        (!_hasLunarAmbientMotion &&
+        (!_hasAmbientMotion &&
             (widget.position != oldWidget.position ||
                 widget.playing != oldWidget.playing ||
                 widget.previewMotion != oldWidget.previewMotion ||
@@ -161,11 +171,11 @@ class _PlayerArtworkState extends State<PlayerArtwork>
     final reduced = MediaQuery.disableAnimationsOf(context);
     if (reduced) {
       _time.value = 0;
-    } else if (!widget.previewMotion && !_hasLunarAmbientMotion) {
+    } else if (!widget.previewMotion && !_hasAmbientMotion) {
       _time.value = widget.position.inMilliseconds / 1000 + _previewOffset;
     }
     _anchor = _time.value;
-    if ((widget.playing || widget.previewMotion || _hasLunarAmbientMotion) &&
+    if ((widget.playing || widget.previewMotion || _hasAmbientMotion) &&
         !reduced &&
         TickerMode.valuesOf(context).enabled) {
       _extrapolation.start();
@@ -492,6 +502,15 @@ class _CoverForeground extends StatelessWidget {
   Widget build(BuildContext context) {
     final filename = cover.split('/').last;
     final subject = '$playerArtDirectory/motion/subjects/$filename';
+    if (filename == 'cover-3qnA0Pc1xSUyJ4FieLzR.webp') {
+      return CastingMotionArtwork(asset: subject, seconds: seconds);
+    }
+    if (filename == 'cover-NyNDyj8u1W9FPs9mqEJh.webp') {
+      return RestoredOrbArtwork(asset: subject, seconds: seconds);
+    }
+    if (filename == 'cover-Uy6niGFiHzHBHFQWORlQ.webp') {
+      return CourseCompassArtwork(asset: subject, seconds: seconds);
+    }
     if (filename == 'cover-2RIYK845VuQLc9nY5BRI.webp') {
       return WeightedRibbonArtwork(asset: subject, seconds: seconds);
     }

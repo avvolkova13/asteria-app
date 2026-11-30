@@ -3,20 +3,27 @@ import 'package:flutter/material.dart';
 import 'cover_motion_spec.dart';
 
 const lunarCalmMotions = <String, CoverScene>{
-  // Луна на краю окна — the small crescent drifts inside the fixed stone arch.
+  // Moonlight moves across the nacre while the metal relief stays fixed.
   'VjpyuyP2LiSbPotxcPjW': CoverScene(
-    period: 5.6,
-    parts: [
-      CoverPart(
-        shape: CoverShape.polygon([
-          Offset(123, 104),
-          Offset(224, 104),
-          Offset(224, 213),
-          Offset(123, 213),
-        ]),
-        pivot: Offset(174, 160),
-        shift: Offset(6, -13),
-        degrees: 4,
+    period: 7.2,
+    effectsOnSubject: true,
+    effects: [
+      CoverEffect(
+        CoverEffectKind.glow,
+        at: Offset(237, 153),
+        to: Offset(190, 257),
+        size: 37,
+        strength: .82,
+        color: Color(0xfff3ddff),
+      ),
+      CoverEffect(
+        CoverEffectKind.glow,
+        at: Offset(226, 232),
+        to: Offset(153, 260),
+        size: 24,
+        strength: .66,
+        color: Color(0xffffe4ab),
+        phase: 1.6,
       ),
     ],
   ),

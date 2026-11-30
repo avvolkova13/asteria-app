@@ -74,30 +74,30 @@ const loveAbundanceMotions = <String, CoverScene>{
       ),
     ],
   ),
-  // Pivot at the wick, leaving the curved wax lip on the stationary layer.
+  // Let the tip drift while the flame stays anchored at the wick.
   'azOXLrtk8gjq01xr5oox': CoverScene(
-    period: 2.8,
+    period: 13.2,
     parts: [
       CoverPart(
         shape: CoverShape.polygon([
-          Offset(168, 15),
-          Offset(191, 15),
-          Offset(191, 49),
+          Offset(166, 12),
+          Offset(192, 12),
+          Offset(188, 56),
           Offset(184, 60),
-          Offset(179, 68),
-          Offset(169, 67),
+          Offset(179, 64),
+          Offset(170, 64),
         ]),
-        pivot: Offset(177, 66),
-        degrees: 13,
-        scale: .085,
+        pivot: Offset(177, 64),
+        degrees: 5.4,
+        travel: CoverTravel.drift,
       ),
     ],
     effects: [
       CoverEffect(
         CoverEffectKind.glow,
-        at: Offset(180, 47),
-        size: 31,
-        strength: .27,
+        at: Offset(179, 47),
+        size: 25,
+        strength: .19,
         color: Color(0xffffbd71),
       ),
     ],
@@ -130,20 +130,34 @@ const loveAbundanceMotions = <String, CoverScene>{
   ),
   'upZVgJKPRtRONy5BLpIA': CoverScene(
     period: 2.4,
+    translucentOpacity: .43,
+    translucent: [
+      CoverShape.polygon([
+        Offset(144, 131),
+        Offset(168, 131),
+        Offset(161, 140),
+        Offset(156, 158),
+        Offset(152, 178),
+        Offset(148, 201),
+        Offset(134, 201),
+        Offset(135, 170),
+        Offset(139, 145),
+      ]),
+    ],
     effects: [
       CoverEffect(
         CoverEffectKind.pour,
         at: Offset(155, 131),
         to: Offset(141, 217),
         size: 4.4,
-        strength: .78,
-        color: Color(0xffffddbd),
+        strength: .72,
+        color: Color(0xffffead8),
       ),
       CoverEffect(
         CoverEffectKind.wave,
         at: Offset(141, 218),
         size: 23,
-        strength: .82,
+        strength: .84,
         color: Color(0xfff8cfaa),
         phase: .5,
       ),

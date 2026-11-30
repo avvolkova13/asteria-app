@@ -12,57 +12,88 @@ class RoseReflectionArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _TexturedPlate(
     asset: asset,
-    phase: MediaQuery.disableAnimationsOf(context) ? 0 : seconds * math.pi / 3,
+    phase: MediaQuery.disableAnimationsOf(context)
+        ? 0
+        : (seconds % 6) * math.pi / 3,
     painter: _RoseReflection.new,
   );
 }
 
-// All positions are registered to the original 350-point cover. Pin the
-// brass rim and the bottom of the stem; flex the bloom and leaves together.
+// Positions are registered to the original 350-point cover.
 class _RoseReflection extends CustomPainter {
   _RoseReflection(this.texture, this.phase);
   final ui.Image texture;
   final double phase;
-  static final uv = [
+
+  static final _points = [
     for (final point in _SubjectMesh.points) point * (350 / _SubjectMesh.side),
   ];
-  static double _influence(Offset p, Offset center, double w, double h) {
-    final x = (p.dx - center.dx) / w, y = (p.dy - center.dy) / h;
-    return math.exp(-x * x - y * y);
-  }
+  static const _stemBase = Offset(239, 267);
+  static const _bounds = Rect.fromLTWH(0, 0, 350, 350);
 
-  static final weights = [
-    for (final p in uv)
-      (
-        bloom: _weight(p, const Offset(202, 140), 56, 57),
-        leaves: _weight(p, const Offset(181, 218), 53, 33),
-      ),
-  ];
-  static double _weight(Offset p, Offset center, double w, double h) {
-    final edge = math.min(
-      math.min(p.dx - 111, 239 - p.dx),
-      math.min(p.dy - 78, 258 - p.dy),
-    );
-    final t = (edge / 22).clamp(0.0, 1.0);
-    return t * t * (3 - 2 * t) * _influence(p, center, w, h);
+  // The glass rim and brass stay in the base image. Only the lower-right portion
+  // of the glass contains the reflection that moves.
+  static final _reflection = Path()
+    ..addPolygon(const [
+      Offset(105, 79),
+      Offset(243, 79),
+      Offset(248, 96),
+      Offset(248, 269),
+      Offset(105, 269),
+    ], true);
+
+  static double _smoothStep(double value) {
+    final t = value.clamp(0.0, 1.0);
+    return t * t * (3 - 2 * t);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final sway = math.sin(phase);
-    final leaf = math.sin(phase - .6) + math.sin(.6) * math.cos(phase * 2);
-    final points = [
-      for (var i = 0; i < uv.length; i++)
-        uv[i] +
-            Offset(
-              14 * weights[i].bloom * sway + 7 * weights[i].leaves * leaf,
-              -6 * weights[i].bloom * sway + 5 * weights[i].leaves * leaf,
-            ),
-    ];
     canvas.save();
     canvas.scale(size.width / 350, size.height / 350);
-    _SubjectMesh.draw(canvas, texture, points, textureCoordinates: uv);
+    canvas.drawImageRect(
+      texture,
+      Rect.fromLTWH(0, 0, texture.width.toDouble(), texture.height.toDouble()),
+      _bounds,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+
+    final angle = .03 * math.sin(phase);
+    if (angle != 0) {
+      final cosine = math.cos(angle);
+      final sine = math.sin(angle);
+      final coordinates = [
+        for (final point in _points) _sample(point, cosine, sine),
+      ];
+      canvas.clipPath(_reflection);
+      _SubjectMesh.draw(
+        canvas,
+        texture,
+        _points,
+        textureCoordinates: coordinates,
+      );
+    }
     canvas.restore();
+  }
+
+  static Offset _sample(Offset point, double cosine, double sine) {
+    final relative = point - _stemBase;
+    final rotated =
+        _stemBase +
+        Offset(
+          relative.dx * cosine + relative.dy * sine,
+          relative.dy * cosine - relative.dx * sine,
+        );
+    // Keep the petals and leaves under one rigid transform. The blend falls
+    // on bare glass at the left and above the flower and below the stem.
+    final blend =
+        _smoothStep((point.dx - 110) / 24) *
+        _smoothStep((point.dy - 79) / 9) *
+        _smoothStep((269 - point.dy) / 7);
+    // Extend the final column of glass behind the brass when it is exposed.
+    final sample = Offset.lerp(point, rotated, blend)!;
+    final glassEdge = math.min(248.0, 243 + (sample.dy - 79) * 5 / 17);
+    return Offset(math.min(sample.dx, glassEdge), sample.dy);
   }
 
   @override
