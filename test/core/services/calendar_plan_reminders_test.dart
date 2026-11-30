@@ -23,6 +23,10 @@ void main() {
         case 'schedule':
           pending[args['id']! as String] = args['at']! as int;
           return 'scheduled';
+        case 'scheduleDaily':
+          pending[args['id']! as String] = args['minutes']! as int;
+          return 'scheduled';
+        case 'dailyTime':
         case 'scheduledTime':
           return pending[args['id']];
         case 'cancel':
@@ -54,6 +58,56 @@ void main() {
     at: at,
     title: 'Asteria',
     body: 'Стрижка',
+  );
+
+  test(
+    'daily reminders are independent and removed with their owner',
+    () async {
+      Future<PlanReminderResult> daily(DailyReminderKind kind, int minutes) =>
+          reminders.scheduleDaily(
+            owner: 'A',
+            kind: kind,
+            minutes: minutes,
+            title: 'Asteria',
+            body: 'Daily reminder',
+          );
+
+      expect(
+        await daily(DailyReminderKind.lunarCalendar, 540),
+        PlanReminderResult.scheduled,
+      );
+      expect(
+        await daily(DailyReminderKind.affirmations, 1080),
+        PlanReminderResult.scheduled,
+      );
+      expect(
+        await daily(DailyReminderKind.lunarCalendar, 600),
+        PlanReminderResult.scheduled,
+      );
+      expect(
+        await daily(DailyReminderKind.lunarCalendar, 1440),
+        PlanReminderResult.unavailable,
+      );
+      expect(
+        await reminders.dailyTime('A', DailyReminderKind.lunarCalendar),
+        600,
+      );
+      expect(
+        await reminders.dailyTime('A', DailyReminderKind.affirmations),
+        1080,
+      );
+      expect(
+        await reminders.dailyTime('B', DailyReminderKind.lunarCalendar),
+        isNull,
+      );
+      expect(
+        await reminders.cancelDaily('A', DailyReminderKind.affirmations),
+        isTrue,
+      );
+      expect(pending, hasLength(1));
+      expect(await reminders.cancelOwner('A'), isTrue);
+      expect(pending, isEmpty);
+    },
   );
 
   test(

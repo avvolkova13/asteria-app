@@ -41,7 +41,7 @@ final class CalendarPlanReminders {
       return
     }
     switch call.method {
-    case "scheduledTime":
+    case "scheduledTime", "dailyTime":
       if await center.notificationSettings().authorizationStatus == .denied {
         center.removePendingNotificationRequests(withIdentifiers: [id])
         result(nil)
@@ -49,6 +49,13 @@ final class CalendarPlanReminders {
       }
       let request = await center.pendingNotificationRequests().first { $0.identifier == id }
       let trigger = request?.trigger as? UNCalendarNotificationTrigger
+      if call.method == "dailyTime" {
+        if let trigger, trigger.repeats,
+           let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute {
+          result(hour * 60 + minute)
+        } else { result(nil) }
+        return
+      }
       let date = trigger?.nextTriggerDate()
       result(date.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) })
     case "cancel":
@@ -56,13 +63,24 @@ final class CalendarPlanReminders {
       center.removePendingNotificationRequests(withIdentifiers: [id])
       center.removeDeliveredNotifications(withIdentifiers: [id])
       result(nil)
-    case "schedule":
-      guard let milliseconds = args["at"] as? NSNumber, let title = args["title"] as? String,
-            let body = args["body"] as? String else {
+    case "schedule", "scheduleDaily":
+      guard let title = args["title"] as? String, let body = args["body"] as? String else {
         result(FlutterError(code: "invalid_arguments", message: nil, details: nil))
         return
       }
-      let date = Date(timeIntervalSince1970: milliseconds.doubleValue / 1000)
+      let date: Date?
+      let dailyTime: Int?
+      if call.method == "scheduleDaily", let minutes = args["minutes"] as? Int,
+         (0..<1440).contains(minutes) {
+        date = nil
+        dailyTime = minutes
+      } else if call.method == "schedule", let milliseconds = args["at"] as? NSNumber {
+        date = Date(timeIntervalSince1970: milliseconds.doubleValue / 1000)
+        dailyTime = nil
+      } else {
+        result(FlutterError(code: "invalid_arguments", message: nil, details: nil))
+        return
+      }
       let revision = UUID()
       activeSchedules[id] = revision
       defer { if activeSchedules[id] == revision { activeSchedules.removeValue(forKey: id) } }
@@ -81,15 +99,23 @@ final class CalendarPlanReminders {
           return
         }
         guard activeSchedules[id] == revision else { result("unavailable"); return }
-        guard date > Date() else { result("past"); return }
-        let components = Calendar(identifier: .gregorian).dateComponents(
-          [.year, .month, .day, .hour, .minute, .second], from: date
-        )
+        let trigger: UNCalendarNotificationTrigger
+        if let dailyTime {
+          let components = DateComponents(hour: dailyTime / 60, minute: dailyTime % 60)
+          trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+        } else if let date, date > Date() {
+          let components = Calendar(identifier: .gregorian).dateComponents(
+            [.year, .month, .day, .hour, .minute, .second], from: date
+          )
+          trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        } else {
+          result("past")
+          return
+        }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         result(activeSchedules[id] == revision ? "scheduled" : "unavailable")
       } catch {
