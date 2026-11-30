@@ -1400,6 +1400,36 @@ class AppLocalizations {
     return Intl.message('Profile', name: 'profileTitle', desc: '', args: []);
   }
 
+  /// `App language`
+  String get profileLanguage {
+    return Intl.message(
+      'App language',
+      name: 'profileLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device language`
+  String get profileLanguageSystem {
+    return Intl.message(
+      'Device language',
+      name: 'profileLanguageSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't change the app language. Try again.`
+  String get profileLanguageSaveError {
+    return Intl.message(
+      'Couldn\'t change the app language. Try again.',
+      name: 'profileLanguageSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `About Asteria`
   String get profileAbout {
     return Intl.message(

@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:asteria_app/core/localization/app_locale_service.dart';
 import 'package:asteria_app/core/localization/generated/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +50,43 @@ void main() {
     expect(service.contentLanguage, 'en');
     expect(notifications, 1);
     service.dispose();
+  });
+
+  test('manual language persists and system mode follows the device', () async {
+    final directory = await Directory.systemTemp.createTemp('asteria_locale_');
+    Hive.init(directory.path);
+    addTearDown(() async {
+      await Hive.close();
+      await directory.delete(recursive: true);
+    });
+    var settings = await Hive.openBox<Map>('test_settings');
+    final service = AppLocaleService(platformLocales: const [Locale('ru')]);
+    addTearDown(service.dispose);
+    service.restoreLanguage(settings);
+    expect(service.language, AppLanguage.system);
+
+    await service.selectLanguage(AppLanguage.english);
+    expect(service.contentLanguage, 'en');
+    service.updatePlatformLocales(const [Locale('ru'), Locale('en', 'GB')]);
+    expect(service.languageTag, 'en-GB');
+
+    await settings.close();
+    settings = await Hive.openBox<Map>('test_settings');
+    final restarted = AppLocaleService(platformLocales: const [Locale('ru')]);
+    addTearDown(restarted.dispose);
+    restarted.restoreLanguage(settings);
+    expect(restarted.language, AppLanguage.english);
+    expect(restarted.contentLanguage, 'en');
+
+    await restarted.selectLanguage(AppLanguage.system);
+    expect(restarted.contentLanguage, 'ru');
+    service.restoreLanguage(settings);
+    expect(service.language, AppLanguage.system);
+    expect(service.contentLanguage, 'ru');
+
+    await service.selectLanguage(AppLanguage.russian);
+    service.updatePlatformLocales(const [Locale('en', 'CA')]);
+    expect(service.contentLanguage, 'ru');
   });
 
   test('regional English ARB overrides use local spelling', () async {

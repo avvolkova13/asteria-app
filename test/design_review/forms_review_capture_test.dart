@@ -25,6 +25,7 @@ import 'package:asteria_app/features/auth/data/repositories/auth_repository.dart
 import 'package:asteria_app/features/auth/domain/models/auth_identity.dart';
 import 'package:asteria_app/features/auth/localization/auth_localization_contract.dart';
 import 'package:asteria_app/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:asteria_app/features/auth/presentation/cubit/auth_state.dart';
 import 'package:asteria_app/features/auth/presentation/widgets/bottom_button_widget.dart';
 import 'package:asteria_app/features/auth/presentation/widgets/code_input_widget.dart';
 import 'package:asteria_app/features/auth/presentation/widgets/date_picker_bottom_sheet.dart';
@@ -235,6 +236,10 @@ void main() {
         );
         final analytics = Analytics();
         di.registerSingleton<UserProvider>(user);
+        di.registerSingleton<AppLocaleService>(
+          AppLocaleService(platformLocales: [Locale(lang)]),
+          dispose: (service) => service.dispose(),
+        );
         di.registerSingleton<Environment>(environment);
         di.registerSingleton<AnalyticsFacade>(analytics);
         di.registerSingleton<ProductAnalyticsService>(
@@ -356,10 +361,7 @@ void main() {
         );
         await capture(tester, 'email_keyboard_$suffix');
         for (final state in <(String, EmailAuthState)>[
-          (
-            'sent',
-            const EmailAuthCodeSent('marina.romanova@example.com', 45),
-          ),
+          ('sent', const EmailAuthCodeSent('marina.romanova@example.com', 45)),
           (
             'loading',
             const EmailAuthVerifying('marina.romanova@example.com', 45),
@@ -492,35 +494,48 @@ void main() {
               .didExceedMaxLines,
           isFalse,
         );
-        await auth.saveUser();
-        await tester.pumpAndSettle();
-        await capture(tester, 'personal_error_$suffix');
-        ScaffoldMessenger.of(
-          tester.element(find.byType(PersonalInfoInputScreen)),
-        ).hideCurrentSnackBar();
-        await tester.pumpAndSettle();
-        await tester.ensureVisible(find.byType(BottomButtonWidget));
-        await tester.pumpAndSettle();
-        await capture(tester, 'personal_retry_$suffix');
-
-        expect(find.text(dateLabel), findsOneWidget);
-        expect(find.text(timeLabel), findsOneWidget);
-        expect(
-          tester
-              .widget<BottomButtonWidget>(find.byType(BottomButtonWidget))
-              .isFormValid,
-          isTrue,
-        );
-
-        await auth.saveUser();
-        await tester.pumpAndSettle();
+        final saveButton = find.byType(BottomButtonWidget);
         final personalContext = tester.element(
           find.byType(PersonalInfoInputScreen),
         );
-        expect(
-          find.text(AppLocalizations.of(personalContext).authSaveUserError),
-          findsOneWidget,
+        final l10n = AppLocalizations.of(personalContext);
+        final error = find.text(l10n.authSaveUserError);
+        final retry = find.descendant(
+          of: saveButton,
+          matching: find.text(l10n.retry),
         );
+
+        await tester.ensureVisible(saveButton);
+        await tester.pumpAndSettle();
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+        await capture(tester, 'personal_error_$suffix');
+
+        expect(find.byType(SnackBar), findsNothing);
+        expect(error, findsOneWidget);
+        expect(
+          tester.getBottomLeft(error).dy,
+          lessThan(tester.getTopLeft(saveButton).dy),
+        );
+        expect(tester.getTopLeft(error).dy, greaterThanOrEqualTo(0));
+        expect(retry.hitTestable(), findsOneWidget);
+        expect(
+          tester.getBottomLeft(saveButton).dy,
+          lessThanOrEqualTo(tester.view.physicalSize.height - 16),
+        );
+        expect(find.text(dateLabel), findsOneWidget);
+        expect(find.text(timeLabel), findsOneWidget);
+        expect(
+          tester.widget<BottomButtonWidget>(saveButton).isFormValid,
+          isTrue,
+        );
+
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+        expect(auth.state, isA<UserSaveError>());
+        expect(error, findsOneWidget);
+        expect(retry.hitTestable(), findsOneWidget);
+        await capture(tester, 'personal_retry_$suffix');
 
         await pump(
           tester,

@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:asteria_app/app/providers/user_provider.dart';
 import 'package:asteria_app/core/analytics/product_analytics_service.dart';
 import 'package:asteria_app/core/di/di.dart';
+import 'package:asteria_app/core/localization/app_locale_service.dart';
 import 'package:asteria_app/core/localization/generated/l10n.dart';
 import 'package:asteria_app/core/routing/app_route.dart';
 import 'package:asteria_app/core/ui_kit/theme/theme.dart';
@@ -29,6 +30,10 @@ void main() {
       final user = _User();
       di.registerSingleton<ContentProvider>(content);
       di.registerSingleton<UserProvider>(user);
+      di.registerSingleton<AppLocaleService>(
+        AppLocaleService(platformLocales: const [Locale('en')]),
+        dispose: (service) => service.dispose(),
+      );
       di.registerSingleton<ProductAnalyticsService>(_ProfileAnalytics());
       final home = HomeCubit(
         userRepository: _Repository(),

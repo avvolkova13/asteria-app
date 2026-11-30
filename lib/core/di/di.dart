@@ -112,6 +112,7 @@ class DiContainer {
 
     // Инициализация Hive
     await HiveService.initialize();
+    di.get<AppLocaleService>().restoreLanguage(HiveService.appSettingsBox);
 
     // Services
     di.registerLazySingleton<AuthSessionService>(() {

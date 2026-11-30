@@ -1877,6 +1877,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileDeleteError": MessageLookupByLibrary.simpleMessage(
       "Не удалось удалить аккаунт. Попробуйте снова.",
     ),
+    "profileLanguage": MessageLookupByLibrary.simpleMessage("Язык приложения"),
+    "profileLanguageSaveError": MessageLookupByLibrary.simpleMessage(
+      "Не удалось изменить язык приложения. Попробуй ещё раз.",
+    ),
+    "profileLanguageSystem": MessageLookupByLibrary.simpleMessage(
+      "Язык устройства",
+    ),
     "profileLogoutQuestion": MessageLookupByLibrary.simpleMessage(
       "Вы уверены, что хотите выйти из приложения?",
     ),

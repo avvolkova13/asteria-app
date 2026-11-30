@@ -14,6 +14,7 @@ import 'package:asteria_app/core/ui_kit/ui_kit.dart';
 import 'package:asteria_app/features/monetization/presentation/monetization_provider.dart';
 import 'package:asteria_app/features/home/presentation/widgets/subscription_status_widget.dart';
 import 'package:asteria_app/features/home/presentation/widgets/profile_avatar.dart';
+import 'package:asteria_app/features/home/presentation/widgets/profile_language_tile.dart';
 import 'package:asteria_app/features/profile_flow/profile_flow_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -327,6 +328,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SubscriptionInactiveStatusWidget(
                         onTap: () => _onSubscriptionTap(context),
                       ),
+                    const SizedBox(height: 16),
+                    const ProfileLanguageTile(),
                     const SizedBox(height: 26),
                     _LogoutButton(onTap: () => _onLogoutTap(context)),
                     const SizedBox(height: 15),
