@@ -21,6 +21,12 @@ class IntroNextButton extends StatefulWidget {
   final int totalPages;
   final String label;
   final VoidCallback onPressed;
+
+  static bool usesCompactLayout(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return media.size.height < 740 && media.textScaler.scale(16) > 22;
+  }
+
   @override
   State<IntroNextButton> createState() => _IntroNextButtonState();
 }
@@ -100,6 +106,65 @@ class _IntroNextButtonState extends State<IntroNextButton>
     final progress = (page + 1) / widget.totalPages;
     final morph = (page - (widget.totalPages - 2)).clamp(0.0, 1.0);
     final travel = reduced ? 0.0 : math.sin(math.pi * (page - page.floor()));
+    final compact = IntroNextButton.usesCompactLayout(context);
+    final label = Text(
+      widget.label,
+      textAlign: compact ? TextAlign.center : null,
+      style: AppTypography.text2SemiBold.copyWith(color: AppColors.textInverse),
+    );
+    final marker = AnimatedBuilder(
+      animation: _breath,
+      builder: (context, _) {
+        final phase = _phase;
+        final fluid = reduced ? 0.0 : (1 - math.cos(phase * 2 * math.pi)) / 2;
+        final tilt = reduced ? 0.0 : .035 * math.sin(phase * 2 * math.pi);
+        return Transform.scale(
+          scaleX: 1 + .065 * travel,
+          scaleY: 1 - .045 * travel,
+          child: CustomPaint(
+            key: const ValueKey('intro-next-progress'),
+            painter: _ProgressRim(progress, _focused, fluid, tilt),
+            child: SizedBox(
+              width: 104,
+              height: 95,
+              child: Center(
+                child: AnimatedScale(
+                  scale: _pressed && !reduced ? .92 : 1,
+                  duration: reduced
+                      ? Duration.zero
+                      : const Duration(milliseconds: 150),
+                  child: SizedBox(
+                    width: 84,
+                    height: 75,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: Transform.rotate(
+                            angle: tilt,
+                            child: CustomPaint(
+                              painter: LotusSurfacePainter(
+                                _dropShape(84, 75, fluid),
+                                _pressed,
+                                _focused,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox.square(
+                          dimension: 46,
+                          child: _ClayArrowMorph(progress: morph),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
     return Semantics(
       button: true,
       label: widget.label,
@@ -113,76 +178,30 @@ class _IntroNextButtonState extends State<IntroNextButton>
           onFocusChange: (value) => setState(() => _focused = value),
           borderRadius: BorderRadius.circular(48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedBuilder(
-                  animation: _breath,
-                  builder: (context, _) {
-                    final phase = _phase;
-                    final fluid = reduced
-                        ? 0.0
-                        : (1 - math.cos(phase * 2 * math.pi)) / 2;
-                    final tilt = reduced
-                        ? 0.0
-                        : .035 * math.sin(phase * 2 * math.pi);
-                    return Transform.scale(
-                      scaleX: 1 + .065 * travel,
-                      scaleY: 1 - .045 * travel,
-                      child: CustomPaint(
-                        key: const ValueKey('intro-next-progress'),
-                        painter: _ProgressRim(progress, _focused, fluid, tilt),
-                        child: SizedBox(
-                          width: 104,
-                          height: 95,
-                          child: Center(
-                            child: AnimatedScale(
-                              scale: _pressed && !reduced ? .92 : 1,
-                              duration: reduced
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 150),
-                              child: SizedBox(
-                                width: 84,
-                                height: 75,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Positioned.fill(
-                                      child: Transform.rotate(
-                                        angle: tilt,
-                                        child: CustomPaint(
-                                          painter: LotusSurfacePainter(
-                                            _dropShape(84, 75, fluid),
-                                            _pressed,
-                                            _focused,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox.square(
-                                      dimension: 46,
-                                      child: _ClayArrowMorph(progress: morph),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.label,
-                  style: AppTypography.text2SemiBold.copyWith(
-                    color: AppColors.textInverse,
-                  ),
-                ),
-              ],
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 24,
+              vertical: 4,
             ),
+            child: compact
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 40,
+                          height: 38,
+                          child: FittedBox(child: marker),
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(child: label),
+                      ],
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [marker, const SizedBox(height: 4), label],
+                  ),
           ),
         ),
       ),

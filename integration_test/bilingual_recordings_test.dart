@@ -237,6 +237,10 @@ void main() {
 Future<void> _expectNativePlayback(WidgetTester tester, String pause) async {
   final slider = find.byType(Slider);
   for (var attempt = 0; attempt < 20; attempt++) {
+    // AVAudioPlayer uses real time, independently of the Flutter test clock.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
     await tester.pump(const Duration(milliseconds: 250));
     if (slider.evaluate().isNotEmpty &&
         tester.widget<Slider>(slider.first).value > 0) {

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AE5100000000000000000011 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AE5100000000000000000012 /* PrivacyInfo.xcprivacy */; };
 		A11E000000000000000000B1 /* CalendarPlanReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E000000000000000000B2 /* CalendarPlanReminders.swift */; };
 		A11E00000000000000000051 /* PracticeAudioBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000052 /* PracticeAudioBridge.swift */; };
 		A11E00000000000000000093 /* DictationBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000094 /* DictationBridge.swift */; };
@@ -53,6 +54,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AE5100000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Runner/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A11E000000000000000000B2 /* CalendarPlanReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPlanReminders.swift; sourceTree = "<group>"; };
 		A11E00000000000000000052 /* PracticeAudioBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAudioBridge.swift; sourceTree = "<group>"; };
 		A11E00000000000000000094 /* DictationBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationBridge.swift; sourceTree = "<group>"; };
@@ -153,6 +155,7 @@
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				CCA4479695544FBDADB14AD6 /* GoogleService-Info.plist */,
+				AE5100000000000000000012 /* PrivacyInfo.xcprivacy */,
 				5AC7CA18D24C8473C3E785B7 /* Pods */,
 				F219E25F5571DAA57AC29567 /* Frameworks */,
 			);
@@ -313,6 +316,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				308AE60DEECC3B9070CF305B /* GoogleService-Info.plist in Resources */,
+				AE5100000000000000000011 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -382,7 +386,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "/bin/sh \"$SRCROOT/check_client_environment.sh\" && /bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		C37D6B52AFCF162B9118AC9D /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

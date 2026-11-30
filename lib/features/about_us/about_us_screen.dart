@@ -1,4 +1,3 @@
-import 'package:asteria_app/core/ui_kit/widgets/asteria_action_button.dart';
 import 'package:asteria_app/features/onboarding/data/onboarding_data.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/onboarding_tour.dart';
 import 'package:asteria_app/core/ui_kit/widgets/responsive_heading.dart';
@@ -42,24 +41,6 @@ class AboutUsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                if (document == null) ...[
-                  AsteriaActionButton(
-                    text: languageCode == 'ru'
-                        ? 'Знакомство с Asteria'
-                        : 'Explore Asteria',
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (tourContext) => OnboardingTour(
-                          pages: OnboardingData.getPages(tourContext),
-                          now: DateTime.now,
-                          onComplete: () => Navigator.pop(tourContext),
-                          onPageChanged: (_) {},
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
                 for (final type in LegalDocumentType.values)
                   if (document == null || document == type) ...[
                     _AboutUsContentItemWithAsset(
@@ -82,6 +63,46 @@ class AboutUsScreen extends StatelessWidget {
                   _AboutUsContentItem(
                     title: context.l10n.subscriptionInfoTitle,
                     shortDescription: context.l10n.subscriptionInfoDescription,
+                  ),
+                  const SizedBox(height: 16),
+                  ProfileGlassCard(
+                    key: const ValueKey('about-replay-tour'),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (tourContext) => OnboardingTour(
+                          pages: OnboardingData.getPages(tourContext),
+                          now: DateTime.now,
+                          onComplete: () => Navigator.pop(tourContext),
+                          onPageChanged: (_) {},
+                        ),
+                      ),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                languageCode == 'ru'
+                                    ? 'Посмотреть знакомство ещё раз'
+                                    : 'Replay the Asteria tour',
+                                style:
+                                    context.textTheme.inverseUrbanistRegular17,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 22,
+                              color: AppColorsDark.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _AboutUsContentItem(

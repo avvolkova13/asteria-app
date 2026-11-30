@@ -192,6 +192,21 @@ void main() {
     expect(nativeCalls.map((call) => call.method), ['initSdk']);
   });
 
+  testBuffer('waits for first-run consent without timing out queued events', (
+    tester,
+  ) async {
+    final service = AppsFlyerService(environment);
+    final initialized = service.initialize(waitForConsent: true);
+    await tester.pump(Duration.zero);
+    await initialized;
+    await service.logEvent('ast_first_open', null);
+    await tester.pump(const Duration(minutes: 2));
+    expect(diagnostics.any((line) => line.contains('watchdog:')), isFalse);
+    await service.logEvent('ast_app_open', null);
+    expect(diagnostics, contains('[AppsFlyer] event queued: ast_app_open'));
+    expect(nativeCalls.map((call) => call.method), ['initSdk']);
+  });
+
   // The package factory retains _isSdkStarted across service instances.
   // Keep the only successful start here; other tests never start the SDK.
   testBuffer(

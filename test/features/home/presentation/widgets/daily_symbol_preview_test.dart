@@ -396,6 +396,18 @@ class _User extends ChangeNotifier implements UserProvider {
 }
 
 class _Content extends ChangeNotifier implements ContentProvider {
+  final _revealedTarotScreens = <DailyTarotScreen>{};
+
+  @override
+  bool isTarotRevealedOn(DailyTarotScreen screen) =>
+      _revealedTarotScreens.contains(screen);
+
+  @override
+  Future<void> revealTarotOn(DailyTarotScreen screen) async {
+    if (_revealedTarotScreens.add(screen)) notifyListeners();
+  }
+
+
   @override
   TarotCardModel getTodayTarotCard() => _tarot;
   @override

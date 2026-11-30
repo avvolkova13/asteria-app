@@ -8,11 +8,13 @@ class SplashHandoff extends StatefulWidget {
     required this.splash,
     this.destination,
     this.canReveal = true,
+    this.onRevealed,
   });
 
   final Widget splash;
   final Widget? destination;
   final bool canReveal;
+  final VoidCallback? onRevealed;
 
   @override
   State<SplashHandoff> createState() => _SplashHandoffState();
@@ -20,12 +22,17 @@ class SplashHandoff extends StatefulWidget {
 
 class _SplashHandoffState extends State<SplashHandoff>
     with SingleTickerProviderStateMixin {
-  late final _controller =
+  late final AnimationController _controller =
       AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 640),
       )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) setState(() {});
+        if (status == AnimationStatus.completed) {
+          setState(() {});
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _controller.isCompleted) widget.onRevealed?.call();
+          });
+        }
       });
   late final _opacity = _controller.drive(
     Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeInOutCubic)),

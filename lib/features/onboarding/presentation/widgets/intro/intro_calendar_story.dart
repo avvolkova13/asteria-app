@@ -141,7 +141,7 @@ class IntroCalendarStory extends StatelessWidget {
                                   '${date.day}',
                                   key: ValueKey(date),
                                   style: AppTypography.h1.copyWith(
-                                    fontSize: compact ? 36 : 55,
+                                    fontSize: compact ? 30 : 55,
                                     height: 1,
                                     color: AppColors.textInverse,
                                   ),
@@ -182,7 +182,7 @@ class IntroCalendarStory extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: compact ? 6 : 10 + extra * .07),
+          SizedBox(height: compact ? 3 : 10 + extra * .07),
           LayoutBuilder(
             builder: (context, bounds) {
               final count = bounds.maxWidth < 300 ? 3 : dates.length;
@@ -228,7 +228,7 @@ class IntroCalendarStory extends StatelessWidget {
           ),
           if (favorable)
             Padding(
-              padding: EdgeInsets.only(top: compact ? 6 : 10 + extra * .07),
+              padding: EdgeInsets.only(top: compact ? 3 : 10 + extra * .07),
               child: StoryReveal(
                 time: still ? 12 : time,
                 start: saved ? (still ? -1 : 6.8) : 2.99,
@@ -269,7 +269,7 @@ class _DayOutcome extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: 14,
-          vertical: compact ? 7 : 12,
+          vertical: compact ? 5 : 12,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

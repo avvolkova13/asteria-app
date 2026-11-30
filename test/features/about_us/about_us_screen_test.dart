@@ -21,7 +21,20 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _pumpAboutUsScreen(tester, TargetPlatform.iOS);
-    final replay = find.text('Знакомство с Asteria');
+    final replay = find.text('Посмотреть знакомство ещё раз');
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AboutUsScreen)),
+    );
+    expect(
+      tester.getTopLeft(replay).dy,
+      greaterThan(tester.getTopLeft(find.text(l10n.subscriptionInfoTitle)).dy),
+    );
+    expect(
+      tester.getTopLeft(replay).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.licensesTitle)).dy),
+    );
+    await tester.ensureVisible(replay);
+    await tester.pumpAndSettle();
     await tester.tap(replay);
     await tester.pumpAndSettle();
     final pages = tester
@@ -37,7 +50,7 @@ void main() {
       await tester.tap(find.text('Далее'));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('Начать'));
+    await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
     expect(replay, findsOneWidget);
     expect(find.byType(OnboardingTour), findsNothing);

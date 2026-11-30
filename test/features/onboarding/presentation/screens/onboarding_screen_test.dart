@@ -173,8 +173,9 @@ void main() {
     try {
       expect(
         find.bySemanticsLabel(
-          AppLocalizations.of(tester.element(find.byType(OnboardingScreen)))
-              .introProgress(1, _pageCount),
+          AppLocalizations.of(
+            tester.element(find.byType(OnboardingScreen)),
+          ).introProgress(1, _pageCount),
         ),
         findsOneWidget,
       );
@@ -496,6 +497,12 @@ void main() {
           );
           for (var index = 0; index < _pageCount; index++) {
             final content = find.byKey(ValueKey('onboarding-content-$index'));
+            final footer = find.byType(IntroNextButton);
+            expect(tester.getSize(footer).height, inInclusiveRange(44, 64));
+            expect(
+              find.ancestor(of: content, matching: find.byType(RawScrollbar)),
+              findsOneWidget,
+            );
             await _saveReviewScreen(
               tester,
               '${language}_${index + 1}_320_text2_${lightTheme ? 'light' : 'dark'}_top',
@@ -627,8 +634,9 @@ void main() {
         );
         final content = find.byKey(const ValueKey('onboarding-content-0'));
         final viewport = tester.getRect(content);
-        final title = AppLocalizations.of(tester.element(content))
-            .onboardingPage1Title;
+        final title = AppLocalizations.of(
+          tester.element(content),
+        ).onboardingPage1Title;
         for (final (time, key) in [
           (4800, 'intro-day-advice'),
           (9000, 'intro-calendar-reminder'),
@@ -787,7 +795,8 @@ void main() {
         expect(
           issues,
           isEmpty,
-          reason: 'Autoplay must display the full result before leaving; scrolling must not be required',
+          reason:
+              'Autoplay must display the full result before leaving; scrolling must not be required',
         );
         expect(completions, 1);
         expect(tester.takeException(), isNull);
@@ -1190,8 +1199,9 @@ Future<void> _saveReviewImage(
       '/private/tmp/asteria-design-review/onboarding-v2',
     );
     await directory.create(recursive: true);
-    await File('${directory.path}/$name.png')
-        .writeAsBytes(bytes!.buffer.asUint8List());
+    await File(
+      '${directory.path}/$name.png',
+    ).writeAsBytes(bytes!.buffer.asUint8List());
   });
 }
 

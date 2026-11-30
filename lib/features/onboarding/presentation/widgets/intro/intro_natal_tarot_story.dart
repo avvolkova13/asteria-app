@@ -336,6 +336,80 @@ class _Spread extends StatelessWidget {
           compact ? 78.0 : 100.0,
           (bounds.maxWidth - 20) / 3,
         );
+        final roleStyle = AppTypography.text2.copyWith(
+          color: AppColors.textInverse,
+        );
+        final scaler = MediaQuery.textScalerOf(context);
+        final listLayout =
+            scaler.scale(16) > 22 &&
+            roles.expand((role) => role.split(' ')).any((word) {
+              final measurement = TextPainter(
+                text: TextSpan(text: word, style: roleStyle),
+                textScaler: scaler,
+                textDirection: Directionality.of(context),
+              )..layout();
+              final needsMoreWidth = measurement.width > bounds.maxWidth / 3;
+              measurement.dispose();
+              return needsMoreWidth;
+            });
+        final cardWidth = listLayout ? math.min(width, 58.0) : width;
+
+        Widget card(int i) => Transform.translate(
+          offset: Offset((1 - i) * (1 - deal) * bounds.maxWidth / 4, 0),
+          child: Transform.rotate(
+            angle: (i - 1) * .12 * (1 - deal),
+            child: Semantics(
+              image: true,
+              label: faceUp[i]
+                  ? names[i]
+                  : (ru ? 'Рубашка карты' : 'Card back'),
+              child: SizedBox(
+                key: ValueKey('intro-spread-turn-$i'),
+                width: cardWidth,
+                height: cardWidth * 1.5,
+                child: CardTurn(
+                  progress: turns[i],
+                  back: _face(
+                    'assets/images/home/daily_symbol_tarot_back.webp',
+                    'back',
+                    i,
+                  ),
+                  front: _face('$directory/${_faces[i]}.webp', 'front', i),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        Widget role(int i) => StoryEntrance(
+          time: time,
+          start: 6.9 + i * 1.15 + CardTurn.duration.inMilliseconds / 2000,
+          rise: 4,
+          child: Text(
+            roles[i],
+            style: roleStyle,
+            textAlign: listLayout ? TextAlign.start : TextAlign.center,
+          ),
+        );
+
+        if (listLayout) {
+          return Column(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    card(i),
+                    if (faceUp[i]) ...[
+                      const SizedBox(width: 12),
+                      Expanded(child: role(i)),
+                    ],
+                  ],
+                ),
+              ],
+            ],
+          );
+        }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -343,57 +417,8 @@ class _Spread extends StatelessWidget {
               Expanded(
                 child: Column(
                   children: [
-                    Transform.translate(
-                      offset: Offset(
-                        (1 - i) * (1 - deal) * bounds.maxWidth / 4,
-                        0,
-                      ),
-                      child: Transform.rotate(
-                        angle: (i - 1) * .12 * (1 - deal),
-                        child: Semantics(
-                          image: true,
-                          label: faceUp[i]
-                              ? names[i]
-                              : (ru ? 'Рубашка карты' : 'Card back'),
-                          child: SizedBox(
-                            key: ValueKey('intro-spread-turn-$i'),
-                            width: width,
-                            height: width * 1.5,
-                            child: CardTurn(
-                              progress: turns[i],
-                              back: _face(
-                                'assets/images/home/daily_symbol_tarot_back.webp',
-                                'back',
-                                i,
-                              ),
-                              front: _face(
-                                '$directory/${_faces[i]}.webp',
-                                'front',
-                                i,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (faceUp[i]) ...[
-                      const SizedBox(height: 6),
-                      StoryEntrance(
-                        time: time,
-                        start:
-                            6.9 +
-                            i * 1.15 +
-                            CardTurn.duration.inMilliseconds / 2000,
-                        rise: 4,
-                        child: Text(
-                          roles[i],
-                          style: AppTypography.text2.copyWith(
-                            color: AppColors.textInverse,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ],
+                    card(i),
+                    if (faceUp[i]) ...[const SizedBox(height: 6), role(i)],
                   ],
                 ),
               ),

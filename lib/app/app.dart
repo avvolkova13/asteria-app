@@ -9,6 +9,7 @@ import 'package:asteria_app/core/analytics/durable/durable_analytics.dart';
 import 'package:asteria_app/core/analytics/durable/analytics_lifecycle.dart';
 
 import 'package:asteria_app/app/app_startup_content_warmup.dart';
+import 'package:asteria_app/app/startup_tracking_prompt.dart';
 import 'package:asteria_app/app/providers/content_provider.dart';
 import 'package:asteria_app/app/providers/user_provider.dart';
 import 'package:asteria_app/features/monetization/presentation/monetization_provider.dart';
@@ -59,11 +60,35 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late Future<String> _initFuture;
   final _startup = RetryableStartupSteps();
   bool _splashFinished = false;
   Timer? _splashFallback;
+  GoRouter? _trackingRouter;
+  bool _destinationRevealed = false;
+  late final _trackingPrompt = StartupTrackingPrompt(
+    request: () async {
+      await di.get<AttPermissionService>().ensureRequested();
+      di.get<AppsFlyerService>().startSDK();
+    },
+  );
+
+  void _updateTrackingPrompt() {
+    final router = _trackingRouter;
+    if (router == null) return;
+    _trackingPrompt.update(
+      destinationRevealed: _destinationRevealed,
+      route: router.routerDelegate.currentConfiguration.uri.path,
+      foreground:
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _updateTrackingPrompt();
+  }
 
   void _finishSplash() {
     if (!mounted || _splashFinished) return;
@@ -80,6 +105,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.localeService.addListener(_handleLocaleChanged);
     _initFuture = _initializeApp();
   }
@@ -87,6 +113,9 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _splashFallback?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _trackingRouter?.routerDelegate.removeListener(_updateTrackingPrompt);
+    _trackingPrompt.dispose();
     widget.localeService.removeListener(_handleLocaleChanged);
     _practiceLinks.dispose();
     _appleCoordinator?.dispose();
@@ -128,7 +157,10 @@ class _MyAppState extends State<MyApp> {
 
     // 1. Конфигурируем AppsFlyer SDK (initSdk), но ещё не запускаем.
     final appsFlyerService = di.get<AppsFlyerService>();
-    await _startup.run<void>('appsflyer-init', appsFlyerService.initialize);
+    await _startup.run<void>(
+      'appsflyer-init',
+      () => appsFlyerService.initialize(waitForConsent: Platform.isIOS),
+    );
 
     // 2. Подписываем AttributionService на AppsFlyer-коллбеки до запуска SDK,
     //    чтобы не потерять первый install conversion payload на холодном старте.
@@ -137,21 +169,9 @@ class _MyAppState extends State<MyApp> {
       di.get<AttributionService>().initialize,
     );
 
-    // 3. Дать пользователю принять решение об ATT. На iOS показывает
-    //    нативный промт если статус notDetermined; кэш — если статус
-    //    уже определён. На Android — no-op.
-    //
-    //    Ответ нужен ДО startSDK, иначе AppsFlyer на iOS блокировался бы
-    //    своим внутренним ATT-таймером (см. timeToWaitForATTUserAuthorization)
-    //    до 50 секунд, теряя все события холодного старта.
-    await _startup.run<void>(
-      'att',
-      di.get<AttPermissionService>().ensureRequested,
-    );
-
-    // 4. Стартуем SDK после регистрации attribution callbacks.
-    //    События, прилетевшие до onSuccess, буферизуются и будут флашнуты.
-    await _startup.run<void>('appsflyer-start', appsFlyerService.startSDK);
+    if (!Platform.isIOS) {
+      await _startup.run<void>('appsflyer-start', appsFlyerService.startSDK);
+    }
 
     // Инициализируем UserProvider — нужно до trackAppOpen, чтобы
     // авторизованным пользователям user_id попал в app_open.
@@ -207,6 +227,10 @@ class _MyAppState extends State<MyApp> {
           currentUserId: userProvider.currentUser?.id,
         );
         DiContainer.registerRouter(initialRoute);
+        if (mounted && Platform.isIOS && _trackingRouter == null) {
+          _trackingRouter = di.get<GoRouter>();
+          _trackingRouter!.routerDelegate.addListener(_updateTrackingPrompt);
+        }
         // Mount the destination under the moving silk before the fade begins.
         if (mounted && !_splashFinished) {
           _splashFallback = Timer(const Duration(seconds: 8), _finishSplash);
@@ -306,6 +330,12 @@ class _MyAppState extends State<MyApp> {
             ),
             destination: destination,
             canReveal: _splashFinished || snapshot.hasError,
+            onRevealed: snapshot.hasData
+                ? () {
+                    _destinationRevealed = true;
+                    _updateTrackingPrompt();
+                  }
+                : null,
           ),
         );
       },

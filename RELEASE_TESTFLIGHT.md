@@ -10,7 +10,7 @@
 - ✅ `ios/Runner/Info.plist` — добавлен `NSLocationWhenInUseUsageDescription`
 - ✅ `ios/Runner/Runner.entitlements` — создан с `aps-environment=development` и пустым `associated-domains`
 - ✅ `ios/Runner/PrivacyInfo.xcprivacy` — создан с минимальным манифестом под Firebase + AppsFlyer
-- ✅ `pubspec.yaml` — версия оставлена `1.0.5+17` (история билдов сохраняется; build number поднимай на каждый загруженный в TestFlight билд: `1.0.5+18`, `1.0.5+19`, ...)
+- ✅ `pubspec.yaml` — текущая версия `1.0.5+65`. Для загрузки используй номер сборки выше последнего загруженного в TestFlight.
 
 ---
 
@@ -59,6 +59,8 @@ FIREBASE_API_KEY_IOS=<значение из <key>API_KEY</key>>
 ASTERIA_BACKEND_URL=<твой prod URL>
 ```
 
+Flutter включает этот файл в приложение. Храни в нём только клиентские параметры. Ключ OpenAI и настройки вызовов OpenAI должны оставаться на сервере. Xcode проверяет это перед сборкой Release и Profile.
+
 ### Шаг D. Apple Developer Portal — зарегистрировать App ID
 
 1. https://developer.apple.com/account/resources/identifiers/list (войти под аккаунтом Tool Safe Solutions Limited)
@@ -70,18 +72,9 @@ ASTERIA_BACKEND_URL=<твой prod URL>
    - В списке Capabilities отметь **Push Notifications** и **Associated Domains**
    - Continue → Register
 
-### Шаг E. Xcode — подвязать новые файлы к проекту (минута)
+### Шаг E. Проверка privacy manifest
 
-`Runner.entitlements` уже подключён через build settings — Xcode при открытии его увидит. Но `PrivacyInfo.xcprivacy` надо добавить к target вручную:
-
-1. Открой `ios/Runner.xcworkspace` в Xcode (не `.xcodeproj`, а именно workspace!)
-2. В левой панели Project Navigator выбери папку **Runner** (вторая сверху, не верхнюю с тем же именем)
-3. Правый клик → **Add Files to "Runner"...**
-4. Найди и выбери `ios/Runner/PrivacyInfo.xcprivacy`
-5. Внизу диалога: галка **Add to targets: Runner** должна стоять (другие — нет)
-6. Add
-
-Проверка: выбери `PrivacyInfo.xcprivacy` в навигаторе, справа в инспекторе раздел **Target Membership** — должна быть галка у `Runner`. Без этой галки файл не попадёт в бинарник и Apple пришлёт ITMS-91053.
+`ios/Runner/PrivacyInfo.xcprivacy` уже подключён к ресурсам Runner. Убедись, что в архиве он лежит по пути `Products/Applications/Runner.app/PrivacyInfo.xcprivacy`.
 
 ### Шаг F. Xcode — Signing & Capabilities (проверка)
 

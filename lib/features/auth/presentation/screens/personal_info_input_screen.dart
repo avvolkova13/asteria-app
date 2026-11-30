@@ -36,6 +36,7 @@ class PersonalInfoInputScreen extends StatefulWidget {
 class _PersonalInfoInputScreenState extends State<PersonalInfoInputScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _placeController = TextEditingController();
+  final GlobalKey _submitSection = GlobalKey();
 
   @override
   void initState() {
@@ -122,9 +123,17 @@ class _PersonalInfoInputScreenState extends State<PersonalInfoInputScreen> {
         if (state is UserSaved) {
           context.go(FirstSession.path);
         } else if (state is UserSaveError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(_authErrorMessage(context, state.code))),
-          );
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final section = _submitSection.currentContext;
+            if (section == null ||
+                context.read<AuthCubit>().state is! UserSaveError) {
+              return;
+            }
+            Scrollable.ensureVisible(
+              section,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            );
+          });
         }
       },
       child: BlocBuilder<AuthCubit, AuthState>(
@@ -132,7 +141,6 @@ class _PersonalInfoInputScreenState extends State<PersonalInfoInputScreen> {
         builder: (context, state) {
           UserModel? currentUser;
           bool isFormValid = false;
-          bool isLoading = false;
           bool isTimeUnknown = false;
 
           if (state is UserInitialized) {
@@ -189,18 +197,47 @@ class _PersonalInfoInputScreenState extends State<PersonalInfoInputScreen> {
                               authLocalization: widget.authLocalization,
                             ),
                             const SizedBox(height: 24),
-                            BottomButtonWidget(
-                              isFormValid: isFormValid,
-                              isLoading: isLoading,
-                              text: widget.authLocalization.saveButtonText(
-                                context,
+                            BlocSelector<AuthCubit, AuthState, AuthErrorCode?>(
+                              selector: (state) =>
+                                  state is UserSaveError ? state.code : null,
+                              builder: (context, error) => Column(
+                                key: _submitSection,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (error != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: Semantics(
+                                        liveRegion: true,
+                                        child: Text(
+                                          _authErrorMessage(context, error),
+                                          style: context
+                                              .textTheme
+                                              .inverseUrbanistRegular16,
+                                        ),
+                                      ),
+                                    ),
+                                  BottomButtonWidget(
+                                    isFormValid: isFormValid,
+                                    isLoading: false,
+                                    text: error == null
+                                        ? widget.authLocalization
+                                              .saveButtonText(context)
+                                        : context.l10n.retry,
+                                    loadingText: widget.authLocalization
+                                        .saveButtonLoadingText(context),
+                                    onPressed: () {
+                                      FocusManager.instance.primaryFocus
+                                          ?.unfocus();
+                                      context.read<AuthCubit>().saveUser();
+                                    },
+                                  ).withEntrance(),
+                                  const SizedBox(height: 40),
+                                ],
                               ),
-                              loadingText: widget.authLocalization
-                                  .saveButtonLoadingText(context),
-                              onPressed: () =>
-                                  context.read<AuthCubit>().saveUser(),
-                            ).withEntrance(),
-                            const SizedBox(height: 40),
+                            ),
                           ],
                         ),
                       ),

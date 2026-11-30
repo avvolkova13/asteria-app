@@ -22,6 +22,7 @@ class AppsFlyerService {
   AppsflyerSdk? _appsflyerSdk;
   bool _isSdkConfigured = false;
   bool _isStarted = false;
+  bool _waitingForConsent = false;
 
   /// Set when initialization decided not to configure the SDK at all
   /// (missing/invalid Apple App ID, missing API key, exception during
@@ -68,7 +69,7 @@ class AppsFlyerService {
   /// [onAppOpenAttribution] / [onDeepLinking] before the SDK begins to
   /// emit events. Without this, the very first install conversion
   /// payload can be lost on a cold start.
-  Future<void> initialize() async {
+  Future<void> initialize({bool waitForConsent = false}) async {
     if (_isSdkConfigured) {
       return;
     }
@@ -137,10 +138,11 @@ class AppsFlyerService {
       );
 
       _isSdkConfigured = true;
+      _waitingForConsent = waitForConsent;
 
       // Start watchdog. `??=` protects against double-init on hot
       // restart leaving two timers running.
-      _watchdog ??= Timer(_watchdogDuration, _onWatchdogExpired);
+      if (!_waitingForConsent) _startWatchdog();
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Error setting up AppsFlyer');
@@ -160,6 +162,8 @@ class AppsFlyerService {
     if (!_isSdkConfigured || _appsflyerSdk == null) return;
     if (_isStarted) return;
 
+    _waitingForConsent = false;
+    _startWatchdog();
     _appsflyerSdk!.startSDK(
       onSuccess: () {
         _isStarted = true;
@@ -233,7 +237,7 @@ class AppsFlyerService {
     }
 
     // Buffer the event so it can be flushed once onSuccess fires.
-    _watchdog ??= Timer(_watchdogDuration, _onWatchdogExpired);
+    if (!_waitingForConsent) _startWatchdog();
     if (_pending.length >= _maxPendingEvents) {
       final dropped = _pending.removeFirst();
       if (kDebugMode) {
@@ -245,6 +249,10 @@ class AppsFlyerService {
       debugPrint('[AppsFlyer] event queued: $eventName');
     }
     return false;
+  }
+
+  void _startWatchdog() {
+    _watchdog ??= Timer(_watchdogDuration, _onWatchdogExpired);
   }
 
   void setCustomerUserId(String userId) {

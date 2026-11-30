@@ -540,6 +540,20 @@ class _SceneState extends State<_Scene> {
   );
 
   Widget _content(BuildContext context) {
+    final content = _buildScrollView(context);
+    if (!IntroNextButton.usesCompactLayout(context)) return content;
+    return RawScrollbar(
+      controller: _scroll,
+      thumbVisibility: true,
+      thumbColor: AppColorsDark.linkGold.withValues(alpha: .66),
+      thickness: 3,
+      radius: const Radius.circular(2),
+      padding: const EdgeInsets.only(right: 5),
+      child: content,
+    );
+  }
+
+  Widget _buildScrollView(BuildContext context) {
     final compact =
         (child is IntroCalendarStory || child is IntroJournalStory) &&
         MediaQuery.sizeOf(context).height < 740;
