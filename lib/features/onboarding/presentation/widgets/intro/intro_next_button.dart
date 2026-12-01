@@ -13,12 +13,14 @@ class IntroNextButton extends StatefulWidget {
     required this.index,
     this.page,
     this.totalPages = 4,
+    this.artScale = 1,
     required this.label,
     required this.onPressed,
   });
   final int index;
   final double? page;
   final int totalPages;
+  final double artScale;
   final String label;
   final VoidCallback onPressed;
   @override
@@ -127,7 +129,7 @@ class _IntroNextButtonState extends State<IntroNextButton>
                     final tilt = reduced
                         ? 0.0
                         : .035 * math.sin(phase * 2 * math.pi);
-                    return Transform.scale(
+                    final art = Transform.scale(
                       scaleX: 1 + .065 * travel,
                       scaleY: 1 - .045 * travel,
                       child: CustomPaint(
@@ -171,6 +173,12 @@ class _IntroNextButtonState extends State<IntroNextButton>
                           ),
                         ),
                       ),
+                    );
+                    if (widget.artScale == 1) return art;
+                    return SizedBox(
+                      width: 104 * widget.artScale,
+                      height: 95 * widget.artScale,
+                      child: FittedBox(child: art),
                     );
                   },
                 ),

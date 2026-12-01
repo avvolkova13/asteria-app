@@ -29,16 +29,16 @@ void main() {
         .pages;
     expect(pages.map((page) => page.visualKind.name), [
       'hero',
-      'natalTarot',
-      'dream',
-      'practice',
+      'daily',
+      'tarot',
+      'personal',
     ]);
-    for (var step = 0; step < pages.length - 1; step++) {
-      await tester.tap(find.text('Далее'));
+    for (var step = 0; step < pages.length; step++) {
+      await tester.tap(
+        find.text(step == pages.length - 1 ? 'Начать' : 'Далее'),
+      );
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('Начать'));
-    await tester.pumpAndSettle();
     expect(replay, findsOneWidget);
     expect(find.byType(OnboardingTour), findsNothing);
   });

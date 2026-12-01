@@ -1,3 +1,4 @@
+import 'package:asteria_app/features/affirmation/player/affirmation_player_screen.dart';
 import 'package:asteria_app/core/ui_kit/widgets/asteria_activity_indicator.dart';
 import 'package:asteria_app/core/ui_kit/widgets/card_lens_decoration.dart';
 import 'package:asteria_app/core/ui_kit/card_radii.dart';
@@ -14,10 +15,18 @@ class AffirmationOfTheDayWidget extends StatefulWidget {
     super.key,
     required this.onOpenCollection,
     this.onPlay,
+    this.practice,
   });
 
-  final Future<void> Function() onOpenCollection;
+  const AffirmationOfTheDayWidget.preview({
+    super.key,
+    required PracticePlayerSession this.practice,
+  }) : onOpenCollection = null,
+       onPlay = null;
+
+  final Future<void> Function()? onOpenCollection;
   final VoidCallback? onPlay;
+  final PracticePlayerSession? practice;
 
   @override
   State<AffirmationOfTheDayWidget> createState() => _AffirmationOfTheDayState();
@@ -53,8 +62,9 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
     if (_commandPending || !_visible) return;
     _commandPending = true;
     final fresh = _player == null;
-    final player = _player ??= (PracticePlaybackController()
-      ..addListener(_sync));
+    final player = _player ??= (PracticePlaybackController(
+      audioAsset: widget.practice?.audioAsset,
+    )..addListener(_sync));
     final starting = !player.isPlaying;
     try {
       if (fresh && _resumeAt > Duration.zero) await player.seek(_resumeAt);
@@ -80,14 +90,21 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
   }
 
   Future<void> _openCollection() async {
-    if (_opening) return;
+    final open = widget.onOpenCollection;
+    if (_opening || open == null) return;
     setState(() => _opening = true);
     try {
-      await widget.onOpenCollection();
+      await open();
     } catch (_) {
       if (mounted && _visible) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.affirmationLoadError)),
+          SnackBar(
+            content: Text(
+              widget.practice == null
+                  ? context.l10n.affirmationLoadError
+                  : context.l10n.commonError,
+            ),
+          ),
         );
       }
     } finally {
@@ -100,10 +117,12 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
     final player = _player;
     final playing = player?.isPlaying ?? false;
     final strings = context.l10n;
+    final practice = widget.practice;
+    final preview = widget.onOpenCollection == null;
     const linkColor = AppColorsDark.linkGold;
     const radius = BorderRadius.all(Radius.circular(AsteriaCardRadii.card));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: preview ? 0 : 16),
       child: ClipRRect(
         borderRadius: radius,
         child: DecoratedBox(
@@ -111,19 +130,24 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
           decoration: CardLensDecoration(borderRadius: radius),
           child: Stack(
             alignment: Alignment.center,
+            fit: StackFit.passthrough,
             children: [
               Positioned.fill(
                 child: ExcludeSemantics(
                   child: ExcludeFocus(
                     child: LotusTap(
                       behavior: HitTestBehavior.opaque,
-                      onTap: _toggle,
+                      onTap: preview ? null : _toggle,
                       child: RepaintBoundary(
                         child: ScenarioSkyScope(
                           child: PlayerArtwork(
                             position: player?.position ?? _resumeAt,
                             duration:
-                                player?.duration ?? const Duration(seconds: 75),
+                                player?.duration ??
+                                practice?.duration ??
+                                const Duration(seconds: 75),
+                            scene: practice?.scene ?? PracticeScene.lotus,
+                            subjectAsset: practice?.subjectAsset,
                             playing: playing,
                           ),
                         ),
@@ -140,7 +164,9 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
                   children: [
                     IgnorePointer(
                       child: Text(
-                        strings.affirmationOfDay,
+                        practice == null
+                            ? strings.affirmationOfDay
+                            : strings.practiceOfDay,
                         style: AppTypography.h3.copyWith(
                           color: AppColors.textInverse,
                           shadows: const [
@@ -149,56 +175,68 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 94),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        PlayerPebble(
-                          primary: true,
-                          compact: true,
-                          glyph: playing ? ClayGlyph.pause : ClayGlyph.play,
-                          label: playing
-                              ? strings.playerPause
-                              : player?.isComplete == true
-                              ? strings.playerReplay
-                              : strings.playerPlay,
-                          onTap: _toggle,
+                    if (practice != null) ...[
+                      const SizedBox(height: 4),
+                      IgnorePointer(
+                        child: Text(
+                          practice.title,
+                          style: context.textTheme.inverseUrbanistRegular14,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.bottomRight,
-                            child: LotusButtons.text(
-                              onPressed: _openCollection,
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(44, 44),
-                                visualDensity: VisualDensity.standard,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                alignment: Alignment.bottomRight,
-                                foregroundColor: linkColor,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
+                      ),
+                    ],
+                    SizedBox(height: preview ? 76 : 94),
+                    if (!preview)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          PlayerPebble(
+                            primary: true,
+                            compact: true,
+                            glyph: playing ? ClayGlyph.pause : ClayGlyph.play,
+                            label: playing
+                                ? strings.playerPause
+                                : player?.isComplete == true
+                                ? strings.playerReplay
+                                : strings.playerPlay,
+                            onTap: _toggle,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomRight,
+                              child: LotusButtons.text(
+                                onPressed: _openCollection,
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(44, 44),
+                                  visualDensity: VisualDensity.standard,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  alignment: Alignment.bottomRight,
+                                  foregroundColor: linkColor,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
                                 ),
+                                child: _opening
+                                    ? const SizedBox.square(
+                                        dimension: 20,
+                                        child: AsteriaActivityIndicator(
+                                          color: linkColor,
+                                        ),
+                                      )
+                                    : Text(
+                                        practice == null
+                                            ? strings.allAffirmations
+                                            : strings.allPractices,
+                                        textAlign: TextAlign.end,
+                                        style: AppTypography.text1SemiBold
+                                            .copyWith(color: linkColor),
+                                      ),
                               ),
-                              child: _opening
-                                  ? const SizedBox.square(
-                                      dimension: 20,
-                                      child: AsteriaActivityIndicator(
-                                        color: linkColor,
-                                      ),
-                                    )
-                                  : Text(
-                                      strings.allAffirmations,
-                                      textAlign: TextAlign.end,
-                                      style: AppTypography.text1SemiBold.copyWith(
-                                        color: linkColor,
-                                      ),
-                                    ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),

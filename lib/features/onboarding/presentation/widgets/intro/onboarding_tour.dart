@@ -11,6 +11,8 @@ import 'package:asteria_app/features/home/presentation/widgets/home_section_head
 import 'package:asteria_app/features/onboarding/presentation/widgets/onboarding_pagination_widget.dart';
 import 'package:asteria_app/features/scenarios/scenario_sky.dart';
 import '../../../data/models/onboarding_page_model.dart';
+import '../../../localization/onboarding_localization_contract.dart';
+import '../onboarding_page_widget.dart';
 import 'intro_stories.dart';
 import 'intro_natal_story.dart';
 import 'intro_story.dart';
@@ -23,11 +25,13 @@ class OnboardingTour extends StatefulWidget {
     required this.onComplete,
     required this.onPageChanged,
     this.now = DateTime.now,
+    this.illustrated = false,
   });
   final List<OnboardingPageModel> pages;
   final DateTime Function() now;
   final VoidCallback onComplete;
   final ValueChanged<int> onPageChanged;
+  final bool illustrated;
   @override
   State<OnboardingTour> createState() => _TourState();
 }
@@ -40,6 +44,7 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
   bool _moving = false;
   bool _advanceQueued = false;
   int? _finishedIndex;
+  int? _heldPointer;
   late final _playback = List.generate(
     widget.pages.length,
     (index) =>
@@ -128,6 +133,75 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  bool _isWelcome(int index) =>
+      widget.illustrated &&
+      widget.pages[index].visualKind == OnboardingVisualKind.hero &&
+      MediaQuery.sizeOf(context).height >= 700 &&
+      MediaQuery.textScalerOf(context).scale(16) <= 20;
+
+  Widget _nextButton() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    child: AnimatedBuilder(
+      animation: _pages,
+      builder: (context, _) => IntroNextButton(
+        page: _pages.hasClients
+            ? (_pages.page ?? _index.toDouble())
+            : _index.toDouble(),
+        index: _index,
+        totalPages: widget.pages.length,
+        artScale: widget.illustrated ? .72 : 1,
+        label: _index == widget.pages.length - 1
+            ? context.l10n.introStart
+            : context.l10n.next,
+        onPressed: _index == widget.pages.length - 1
+            ? _finish
+            : () => _go(_index + 1),
+      ),
+    ),
+  );
+
+  Widget _illustratedPage(int index) {
+    final page = OnboardingPageWidget(
+      page: widget.pages[index],
+      localization: OnboardingLocalization(),
+      embedded: true,
+      fullBleedWelcome: _isWelcome(index),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scene = SizedBox(height: constraints.maxHeight, child: page);
+        final playback = _playback[index];
+        void release(PointerEvent event) {
+          if (_heldPointer != event.pointer) return;
+          _heldPointer = null;
+          if (_index == index) playback.toggle?.call();
+        }
+
+        return ExcludeSemantics(
+          excluding: _index != index,
+          child: Listener(
+            onPointerDown: (event) {
+              if (_heldPointer != null ||
+                  _index != index ||
+                  playback.mode != IntroPlaybackMode.pause) {
+                return;
+              }
+              _heldPointer = event.pointer;
+              playback.toggle?.call();
+            },
+            onPointerUp: release,
+            onPointerCancel: release,
+            child: IntroStory(
+              active: _index == index && !_choosing,
+              duration: const Duration(seconds: 12),
+              builder: (_, _, _, _) => scene,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) => AuthFlowScaffold(
     background: const ScenarioSky(),
@@ -137,6 +211,7 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           SafeArea(
+            bottom: !_isWelcome(_index),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
@@ -206,6 +281,7 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
                             setState(() {
                               _index = i;
                               _finishedIndex = null;
+                              _heldPointer = null;
                             });
                             widget.onPageChanged(i);
                           },
@@ -217,83 +293,84 @@ class _TourState extends State<OnboardingTour> with WidgetsBindingObserver {
                             )
                               IntroPlaybackScope(
                                 controller: _playback[index],
-                                child: _Scene(
-                                  controller: _pages,
-                                  index: index,
-                                  active: _index == index,
-                                  title: widget.pages[index].title,
-                                  body: widget.pages[index].description,
-                                  child: switch (widget
-                                      .pages[index]
-                                      .visualKind) {
-                                    OnboardingVisualKind.natalTarot =>
-                                      IntroNatalTarotStory(
-                                        active: _index == index && !_choosing,
+                                child: widget.illustrated
+                                    ? _illustratedPage(index)
+                                    : _Scene(
+                                        controller: _pages,
+                                        index: index,
+                                        active: _index == index,
+                                        title: widget.pages[index].title,
+                                        body: widget.pages[index].description,
+                                        child: switch (widget
+                                            .pages[index]
+                                            .visualKind) {
+                                          OnboardingVisualKind.natalTarot =>
+                                            IntroNatalTarotStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.practice =>
+                                            IntroJournalStory.practice(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.dream =>
+                                            IntroJournalStory.dream(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.guide =>
+                                            IntroGuideStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.hero =>
+                                            IntroCalendarStory(
+                                              now: widget.now,
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.natal =>
+                                            IntroNatalStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.personal =>
+                                            IntroPairStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.tarot =>
+                                            IntroTarotStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                          OnboardingVisualKind.daily =>
+                                            IntroMoodStory(
+                                              active:
+                                                  _index == index && !_choosing,
+                                            ),
+                                        },
                                       ),
-                                    OnboardingVisualKind.practice =>
-                                      IntroJournalStory.practice(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.dream =>
-                                      IntroJournalStory.dream(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.guide =>
-                                      IntroGuideStory(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.hero =>
-                                      IntroCalendarStory(
-                                        now: widget.now,
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.natal =>
-                                      IntroNatalStory(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.personal =>
-                                      IntroPairStory(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.tarot =>
-                                      IntroTarotStory(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                    OnboardingVisualKind.daily =>
-                                      IntroMoodStory(
-                                        active: _index == index && !_choosing,
-                                      ),
-                                  },
-                                ),
                               ),
                           ],
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: AnimatedBuilder(
-                        animation: _pages,
-                        builder: (context, _) => IntroNextButton(
-                          page: _pages.hasClients
-                              ? (_pages.page ?? _index.toDouble())
-                              : _index.toDouble(),
-                          index: _index,
-                          totalPages: widget.pages.length,
-                          label: _index == widget.pages.length - 1
-                              ? context.l10n.introStart
-                              : context.l10n.next,
-                          onPressed: _index == widget.pages.length - 1
-                              ? _finish
-                              : () => _go(_index + 1),
-                        ),
-                      ),
-                    ),
+                    if (!_isWelcome(_index)) _nextButton(),
                   ],
                 ),
               ),
             ),
           ),
+          if (_isWelcome(_index))
+            SafeArea(
+              top: false,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: _nextButton(),
+              ),
+            ),
         ],
       ),
     ),

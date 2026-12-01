@@ -1,5 +1,11 @@
 import 'dart:io';
 import 'package:asteria_app/features/affirmation/player/affirmation_player_screen.dart';
+import 'package:asteria_app/features/anakra_chat/presentation/widgets/anakra_chat_message.dart';
+import 'package:asteria_app/features/compatibility/presentation/widgets/zodiac_compatibility_hero.dart';
+import 'package:asteria_app/features/home/presentation/widgets/affirmation_of_the_day_widget.dart';
+import 'package:asteria_app/features/home/presentation/widgets/moon_phase_widget.dart';
+import 'package:asteria_app/features/natal_card/widgets/natal_wheel.dart';
+import 'package:asteria_app/features/taro_cards/widgets/tarot_sphere_chip.dart';
 import 'dart:ui' as ui;
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_next_button.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/intro_story.dart';
@@ -12,10 +18,12 @@ import 'package:asteria_app/core/analytics/product_analytics_service.dart';
 import 'package:asteria_app/core/di/di.dart';
 import 'package:asteria_app/core/localization/localization.dart';
 import 'package:asteria_app/core/ui_kit/ui_kit.dart';
+import 'package:asteria_app/core/ui_kit/widgets/responsive_heading.dart';
 import 'package:asteria_app/features/onboarding/data/onboarding_data.dart';
 import 'package:asteria_app/features/onboarding/localization/onboarding_localization_contract.dart';
 import 'package:asteria_app/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:asteria_app/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:asteria_app/features/onboarding/presentation/widgets/onboarding_page_widget.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/onboarding_pagination_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -87,6 +95,178 @@ void main() {
         );
     await bloc.close();
     await di.reset();
+  });
+
+  for (final (language, size, scale) in [
+    ('ru', const Size(390, 844), 1.0),
+    ('en', const Size(390, 844), 1.0),
+    ('en', const Size(320, 568), 2.0),
+    ('ru', const Size(800, 400), 1.3),
+  ]) {
+    testWidgets('illustrated onboarding: $language $size at ${scale}x', (
+      tester,
+    ) async {
+      bloc = OnboardingBloc(settings);
+      final padding = size.height >= 800
+          ? const EdgeInsets.only(top: 59, bottom: 34)
+          : const EdgeInsets.only(top: 24, bottom: 24);
+      await _pumpOnboarding(
+        tester,
+        bloc,
+        illustrated: true,
+        locale: Locale(language),
+        size: size,
+        textScale: scale,
+        padding: padding,
+        onComplete: () => completions++,
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(OnboardingScreen)),
+      );
+      final pages = OnboardingData.getIllustratedPages(
+        tester.element(find.byType(OnboardingScreen)),
+      );
+      final firstButton = tester.getRect(find.byType(IntroNextButton));
+      double? dailyHeadingTop;
+      for (var i = 0; i < pages.length; i++) {
+        _expectPage(tester, bloc, i);
+        final next = find
+            .text(i == pages.length - 1 ? l10n.introStart : l10n.next)
+            .hitTestable();
+        final button = find.byType(IntroNextButton).hitTestable();
+        expect(tester.widget<IntroNextButton>(button).index, i);
+        final buttonRect = tester.getRect(button);
+        expect(buttonRect.center.dx, closeTo(firstButton.center.dx, .5));
+        expect(buttonRect.bottom, closeTo(firstButton.bottom, .5));
+        final page = find.byType(OnboardingPageWidget).hitTestable();
+        expect(
+          tester.widget<OnboardingPageWidget>(page).page.visualKind,
+          pages[i].visualKind,
+        );
+        Finder component(Type type) =>
+            find.descendant(of: page, matching: find.byType(type));
+        final headings = component(ResponsiveHeading);
+        expect(headings, findsWidgets);
+        final headingTop = tester.getRect(headings.first).top;
+        if (i == 1) dailyHeadingTop = headingTop;
+        if (i > 1) expect(headingTop, closeTo(dailyHeadingTop!, .5));
+        final progress = find.byType(OnboardingPaginationWidget);
+        expect(
+          headingTop - tester.getRect(progress).bottom,
+          greaterThanOrEqualTo(23.5),
+        );
+        if (i == 0) {
+          final portrait = find.byKey(
+            const ValueKey('onboarding-welcome-portrait'),
+          );
+          if (size.width == 390) {
+            final portraitRect = tester.getRect(portrait);
+            expect(portraitRect.contains(buttonRect.center), isTrue);
+            expect(portraitRect.bottom, closeTo(size.height, .5));
+          }
+        } else if (i == 1) {
+          expect(component(MoonDayPreview), findsWidgets);
+          final practice = component(AffirmationOfTheDayWidget);
+          final lunar = find.byKey(
+            const ValueKey('onboarding-lunar-day-context'),
+          );
+          expect(practice, findsOneWidget);
+          expect(find.text(l10n.practiceOfDay), findsOneWidget);
+          expect(
+            tester.getRect(practice).top,
+            greaterThan(tester.getRect(lunar).bottom),
+          );
+          if (size.width == 390) {
+            final content = find.byKey(const ValueKey('onboarding-content-1'));
+            expect(
+              tester.getRect(practice).bottom,
+              lessThanOrEqualTo(tester.getRect(content).bottom - 8),
+            );
+          }
+          expect(find.text(l10n.affirmationOfDay), findsNothing);
+          expect(find.text(l10n.energyRisks), findsNothing);
+          expect(find.text(l10n.energyFocus), findsNothing);
+          expect(find.text(l10n.introCalendarExample), findsNothing);
+        } else if (i == 2) {
+          expect(component(AnakraChatMessage), findsNWidgets(2));
+          expect(component(TarotSphereChip), findsWidgets);
+        } else if (i == 3) {
+          expect(component(NatalWheel), findsOneWidget);
+          expect(component(ZodiacCompatibilityHero), findsOneWidget);
+          expect(find.text(l10n.introDemoLabel), findsNothing);
+        }
+        expect(next, findsOneWidget);
+        expect(
+          tester.getRect(next).bottom,
+          lessThan(size.height - padding.bottom),
+        );
+        if (size.width == 390 && i >= 2) {
+          final visualEnd = i == 2
+              ? component(AnakraChatMessage).last
+              : component(ZodiacCompatibilityHero);
+          final content = find.byKey(ValueKey('onboarding-content-$i'));
+          if (tester.getRect(visualEnd).bottom >
+              tester.getRect(content).bottom) {
+            await tester.ensureVisible(visualEnd);
+            await tester.pumpAndSettle();
+          }
+          expect(
+            tester.getRect(visualEnd).bottom,
+            lessThanOrEqualTo(tester.getRect(content).bottom),
+            reason: 'The final preview must be reachable on page ${i + 1}.',
+          );
+        }
+        if (size.width == 390 &&
+            Platform.environment.containsKey('ASTERIA_ONBOARDING_REVIEW_DIR')) {
+          await _saveReviewScreen(
+            tester,
+            'illustrated_${language}_${i + 1}',
+            allowExampleLabels: true,
+          );
+        }
+        if (i == 0 && language == 'en') {
+          await tester.fling(find.byType(PageView), const Offset(-260, 0), 800);
+        } else {
+          await tester.tap(next);
+        }
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(completions, 1);
+      expect(settings.onboardingWrites, [false]);
+    });
+  }
+
+  testWidgets('illustrated onboarding advances automatically and can skip', (
+    tester,
+  ) async {
+    bloc = OnboardingBloc(settings);
+    await _pumpOnboarding(
+      tester,
+      bloc,
+      illustrated: true,
+      disableAnimations: false,
+      onComplete: () => completions++,
+    );
+    _expectPage(tester, bloc, 0);
+    await _pumpStoryTo(tester, 0, 1500);
+    final content = find.byKey(const ValueKey('onboarding-content-0'));
+    final hold = await tester.startGesture(tester.getCenter(content));
+    await tester.pump(const Duration(seconds: 15));
+    _expectPage(tester, bloc, 0);
+    await hold.up();
+    await _pumpStoryTo(tester, 0, 12000);
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    _expectPage(tester, bloc, 1);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(OnboardingScreen)),
+    );
+    await tester.tap(find.text(l10n.introSkip));
+    await tester.pumpAndSettle();
+    expect(completions, 1);
+    expect(settings.onboardingWrites, [false]);
   });
 
   for (final language in ['ru', 'en']) {
@@ -1062,13 +1242,19 @@ Future<void> _saveReviewImage(
   });
 }
 
-Future<void> _saveReviewScreen(WidgetTester tester, String name) async {
-  for (final text in tester.widgetList<Text>(find.byType(Text))) {
-    expect(
-      text.data ?? text.textSpan?.toPlainText() ?? '',
-      isNot(matches(RegExp(r'пример|demo|example', caseSensitive: false))),
-      reason: name,
-    );
+Future<void> _saveReviewScreen(
+  WidgetTester tester,
+  String name, {
+  bool allowExampleLabels = false,
+}) async {
+  if (!allowExampleLabels) {
+    for (final text in tester.widgetList<Text>(find.byType(Text))) {
+      expect(
+        text.data ?? text.textSpan?.toPlainText() ?? '',
+        isNot(matches(RegExp(r'пример|demo|example', caseSensitive: false))),
+        reason: name,
+      );
+    }
   }
   await _waitForGoldenImages(tester);
   final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -1110,6 +1296,7 @@ Future<void> _pumpOnboarding(
   bool lightTheme = false,
   bool disableAnimations = true,
   bool accessibleNavigation = false,
+  bool illustrated = false,
   double devicePixelRatio = 1,
   EdgeInsets padding = EdgeInsets.zero,
   required VoidCallback onComplete,
@@ -1145,7 +1332,10 @@ Future<void> _pumpOnboarding(
                 key: const ValueKey('onboarding-screen-golden'),
                 child: OnboardingScreen(
                   now: () => DateTime(2026, 11, 16, 12),
-                  pages: OnboardingData.getPages(context),
+                  pages: illustrated
+                      ? OnboardingData.getIllustratedPages(context)
+                      : OnboardingData.getPages(context),
+                  illustrated: illustrated,
                   localization: OnboardingLocalization(),
                   onComplete: onComplete,
                 ),

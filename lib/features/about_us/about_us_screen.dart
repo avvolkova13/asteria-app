@@ -50,7 +50,10 @@ class AboutUsScreen extends StatelessWidget {
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(
                         builder: (tourContext) => OnboardingTour(
-                          pages: OnboardingData.getPages(tourContext),
+                          pages: OnboardingData.getIllustratedPages(
+                            tourContext,
+                          ),
+                          illustrated: true,
                           now: DateTime.now,
                           onComplete: () => Navigator.pop(tourContext),
                           onPageChanged: (_) {},

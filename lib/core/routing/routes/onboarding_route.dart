@@ -21,7 +21,8 @@ class OnboardingRoute extends AppRoute {
              name: routeName,
              key: state.pageKey,
              child: OnboardingScreen(
-               pages: OnboardingData.getPages(context),
+               pages: OnboardingData.getIllustratedPages(context),
+               illustrated: true,
                localization: OnboardingLocalization(),
                onComplete: () {
                  if (params?.onComplete != null) {

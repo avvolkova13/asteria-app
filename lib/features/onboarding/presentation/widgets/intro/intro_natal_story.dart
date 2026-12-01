@@ -9,6 +9,9 @@ import 'package:flutter/material.dart';
 
 import 'intro_story.dart';
 
+/// Complete chart for the built-in example shown across onboarding.
+PlanetsHousesDataModel get introNatalExampleChart => _stages.last;
+
 /// A guided illustration, without collecting or calculating birth data.
 class IntroNatalStory extends StatelessWidget {
   const IntroNatalStory({super.key, required this.active});

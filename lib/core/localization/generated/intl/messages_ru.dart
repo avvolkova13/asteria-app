@@ -254,6 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Пользовательское соглашение",
     ),
     "allAffirmations": MessageLookupByLibrary.simpleMessage("Все аффирмации"),
+    "allPractices": MessageLookupByLibrary.simpleMessage("Все практики"),
     "anakraFreeAndPurchased": m4,
     "anakraGreetingMessage": MessageLookupByLibrary.simpleMessage(
       "Приветствую тебя. Я Анакра — хранительница звёздных знаков и твоего небесного пути. Задай свой вопрос — или выбери, с чего начать.",
@@ -1501,7 +1502,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Привет, почему я чувствую усталость?",
     ),
     "onboardPreviewAnakraReply": MessageLookupByLibrary.simpleMessage(
-      "Приветствую тебя ✨ Сегодня твоя энергия просит замедлиться, восстановить внутренний баланс и дать себе больше отдыха 🌙",
+      "Попробуй немного замедлиться. Что поможет тебе восстановиться сегодня?",
     ),
     "onboardPreviewCompatibilityScore": MessageLookupByLibrary.simpleMessage(
       "69%",
@@ -1537,6 +1538,31 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingGuideTitle": MessageLookupByLibrary.simpleMessage(
       "Что тебя занимает?",
+    ),
+    "onboardingIllustratedDayDescription": MessageLookupByLibrary.simpleMessage(
+      "Фазы луны, удачные периоды и подсказки",
+    ),
+    "onboardingIllustratedDayTitle": MessageLookupByLibrary.simpleMessage(
+      "Узнавай, какой сегодня день для тебя",
+    ),
+    "onboardingIllustratedPersonalDescription":
+        MessageLookupByLibrary.simpleMessage("Натальная карта и совместимость"),
+    "onboardingIllustratedPersonalTitle": MessageLookupByLibrary.simpleMessage(
+      "Узнай больше о себе и своей энергии",
+    ),
+    "onboardingIllustratedTarotDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Расклады, советы и персональные интерпретации",
+        ),
+    "onboardingIllustratedTarotTitle": MessageLookupByLibrary.simpleMessage(
+      "Получай ответы через таро и AI-астролога",
+    ),
+    "onboardingIllustratedWelcomeDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Луна, таро, натальная карта и персональные подсказки каждый день",
+        ),
+    "onboardingIllustratedWelcomeTitle": MessageLookupByLibrary.simpleMessage(
+      "Asteria\nТвоя вселенная прогнозов и знаков",
     ),
     "onboardingInvalidPageError": MessageLookupByLibrary.simpleMessage(
       "Эта страница онбординга недоступна.",
@@ -1859,6 +1885,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "policyText": MessageLookupByLibrary.simpleMessage(
       "Политики конфиденциальности",
     ),
+    "practiceOfDay": MessageLookupByLibrary.simpleMessage("Практика дня"),
     "privacySummary": MessageLookupByLibrary.simpleMessage(
       "Политика конфиденциальности объясняет, какие персональные данные обрабатывает Asteria, для каких целей и как они защищаются.",
     ),
@@ -2587,6 +2614,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tarotTabSpread": MessageLookupByLibrary.simpleMessage("Расклад"),
     "tarotTapToFlip": MessageLookupByLibrary.simpleMessage(
       "Нажми на карту, чтобы перевернуть",
+    ),
+    "todayProOfferDescription": MessageLookupByLibrary.simpleMessage(
+      "Полный доступ к соннику, Таро, AI-астрологу, гороскопу и лунному календарю",
     ),
     "unknownTimeOptionLabel": MessageLookupByLibrary.simpleMessage(
       "Время неизвестно",

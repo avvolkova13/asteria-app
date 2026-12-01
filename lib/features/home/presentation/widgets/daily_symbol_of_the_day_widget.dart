@@ -511,18 +511,28 @@ class DailyTarotCardFace extends StatelessWidget {
     this.card,
     this.width = _DailySymbolOfTheDayWidgetState._cardWidth,
     this.height = _DailySymbolOfTheDayWidgetState._cardHeight,
-  });
+  }) : _imageName = null;
+
+  const DailyTarotCardFace.artwork({
+    super.key,
+    required String imageName,
+    this.width = _DailySymbolOfTheDayWidgetState._cardWidth,
+    this.height = _DailySymbolOfTheDayWidgetState._cardHeight,
+  }) : _imageName = imageName,
+       card = null;
+
   final TarotCardModel? card;
+  final String? _imageName;
   final double width;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final symbol = card;
-    final asset = symbol == null
+    final imageName = _imageName ?? card?.imageName;
+    final asset = imageName == null
         ? 'assets/images/home/daily_symbol_tarot_back.webp'
         : TarotCardAssetResolver.resolve(
-            imageName: symbol.imageName,
+            imageName: imageName,
             languageCode: Localizations.localeOf(context).languageCode,
           );
     return ClipRRect(

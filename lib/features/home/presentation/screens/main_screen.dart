@@ -1,3 +1,4 @@
+import 'package:asteria_app/features/practices/practice_catalog_screen.dart';
 import 'package:asteria_app/features/scenarios/scenario_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:asteria_app/app/providers/content_provider.dart';
@@ -31,7 +32,7 @@ class _MainScreenState extends State<MainScreen> {
   AnalyticsRouteObserver? _routeObserver;
   bool _analyticsScheduled = false;
   bool _hasTrackedTarotCardView = false;
-  bool _hasTrackedAffirmationCardView = false;
+  bool _hasTrackedPracticeCardView = false;
   bool _hasTrackedRuneCardView = false;
 
   @override
@@ -61,7 +62,7 @@ class _MainScreenState extends State<MainScreen> {
       _analyticsScheduled = false;
       if (!_isVisible) return;
       _trackHomeCardImpressions();
-      _trackAffirmationCardViewOnce();
+      _trackPracticeCardViewOnce();
     });
   }
 
@@ -78,13 +79,13 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  void _trackAffirmationCardViewOnce() {
-    if (!_isVisible || _hasTrackedAffirmationCardView) return;
+  void _trackPracticeCardViewOnce() {
+    if (!_isVisible || _hasTrackedPracticeCardView) return;
 
-    _hasTrackedAffirmationCardView = true;
+    _hasTrackedPracticeCardView = true;
     di.get<ProductAnalyticsService>().trackHomeCardView(
-      funnelType: FunnelType.affirmations,
-      entryPointId: 'home_affirmation_card',
+      funnelType: FunnelType.practices,
+      entryPointId: 'home_practice_card',
       position: 0,
     );
   }
@@ -181,7 +182,8 @@ class _MainScreenState extends State<MainScreen> {
                             const SizedBox(height: 12),
                             const AdvertisingBlockWidget.capture(),
                             const SizedBox(height: 24),
-                            AsteriaEntrance(child: _buildAffirmationCard()),
+                            const TodaySubscriptionOffer(),
+                            AsteriaEntrance(child: _buildPracticeCard()),
                             const SizedBox(height: 24),
                             _buildDailySymbolWidget(state),
                             const SizedBox(height: 24),
@@ -224,34 +226,23 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  Widget _buildAffirmationCard() {
+  Widget _buildPracticeCard() {
     void track(String action) =>
         di.get<ProductAnalyticsService>().trackHomeCardClick(
-          funnelType: FunnelType.affirmations,
-          entryPointId: 'home_affirmation_card',
+          funnelType: FunnelType.practices,
+          entryPointId: 'home_practice_card',
           position: 0,
           ctaName: action,
         );
 
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
     return AffirmationOfTheDayWidget(
-      onPlay: () => track('play_affirmation'),
+      key: ValueKey(ru),
+      practice: dailyPracticeSession(ru: ru),
+      onPlay: () => track('play_practice'),
       onOpenCollection: () async {
-        if (_contentProvider.affirmations.isEmpty) {
-          await _contentProvider.loadContent();
-          if (!mounted ||
-              !(ModalRoute.isCurrentOf(context) ?? true) ||
-              !TickerMode.valuesOf(context).enabled) {
-            return;
-          }
-          if (_contentProvider.affirmations.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(context.l10n.affirmationLoadError)),
-            );
-            return;
-          }
-        }
-        track('open_affirmation');
-        if (mounted) AffirmationRoute.push(context);
+        track('open_practices');
+        if (mounted) context.read<HomeCubit>().changeTab(2);
       },
     );
   }

@@ -258,6 +258,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "agreementText": MessageLookupByLibrary.simpleMessage("Terms of Use"),
     "allAffirmations": MessageLookupByLibrary.simpleMessage("All affirmations"),
+    "allPractices": MessageLookupByLibrary.simpleMessage("All practices"),
     "anakraFreeAndPurchased": m4,
     "anakraGreetingMessage": MessageLookupByLibrary.simpleMessage(
       "Welcome. I\'m Anakra, guardian of the stars and your celestial path. Ask me a question or choose where to begin.",
@@ -1477,7 +1478,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hi, why am I feeling so tired?",
     ),
     "onboardPreviewAnakraReply": MessageLookupByLibrary.simpleMessage(
-      "Welcome ✨ Today your energy asks you to slow down, restore your inner balance and give yourself more rest 🌙",
+      "Try slowing down for a moment. What would help you recharge today?",
     ),
     "onboardPreviewCompatibilityScore": MessageLookupByLibrary.simpleMessage(
       "69%",
@@ -1513,6 +1514,33 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingGuideTitle": MessageLookupByLibrary.simpleMessage(
       "What’s on your mind?",
+    ),
+    "onboardingIllustratedDayDescription": MessageLookupByLibrary.simpleMessage(
+      "Moon phases, favorable periods, and guidance",
+    ),
+    "onboardingIllustratedDayTitle": MessageLookupByLibrary.simpleMessage(
+      "Discover what today holds for you",
+    ),
+    "onboardingIllustratedPersonalDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Your birth chart and compatibility",
+        ),
+    "onboardingIllustratedPersonalTitle": MessageLookupByLibrary.simpleMessage(
+      "Learn more about yourself and your energy",
+    ),
+    "onboardingIllustratedTarotDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Readings, advice, and personal interpretations",
+        ),
+    "onboardingIllustratedTarotTitle": MessageLookupByLibrary.simpleMessage(
+      "Find answers through tarot and an AI astrologer",
+    ),
+    "onboardingIllustratedWelcomeDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Moon phases, tarot, your birth chart, and personal guidance every day",
+        ),
+    "onboardingIllustratedWelcomeTitle": MessageLookupByLibrary.simpleMessage(
+      "Asteria\nYour universe of forecasts and signs",
     ),
     "onboardingInvalidPageError": MessageLookupByLibrary.simpleMessage(
       "This onboarding page is unavailable.",
@@ -1825,6 +1853,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Show full transcript",
     ),
     "policyText": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
+    "practiceOfDay": MessageLookupByLibrary.simpleMessage(
+      "Practice of the day",
+    ),
     "privacySummary": MessageLookupByLibrary.simpleMessage(
       "How Asteria collects, uses, stores, and protects personal data.",
     ),
@@ -2533,6 +2564,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tarotTabSpread": MessageLookupByLibrary.simpleMessage("Spread"),
     "tarotTapToFlip": MessageLookupByLibrary.simpleMessage(
       "Tap a card to flip it",
+    ),
+    "todayProOfferDescription": MessageLookupByLibrary.simpleMessage(
+      "Full access to Dream Dictionary, Tarot, AI Astrologer, Horoscope, and Lunar Calendar",
     ),
     "unknownTimeOptionLabel": MessageLookupByLibrary.simpleMessage(
       "Time unknown",

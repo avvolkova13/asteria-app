@@ -13,11 +13,13 @@ class OnboardingScreen extends StatefulWidget {
     required this.pages,
     required this.localization,
     this.onComplete,
+    this.illustrated = false,
     this.now = DateTime.now,
   });
   final List<OnboardingPageModel> pages;
   final OnboardingLocalizationContract localization;
   final VoidCallback? onComplete;
+  final bool illustrated;
   final DateTime Function() now;
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -58,6 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           }
           return OnboardingTour(
             pages: widget.pages,
+            illustrated: widget.illustrated,
             now: widget.now,
             onComplete: _finish,
             onPageChanged: (index) => context.read<OnboardingBloc>().add(

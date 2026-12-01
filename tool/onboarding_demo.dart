@@ -1,5 +1,6 @@
 import 'package:asteria_app/core/localization/localization.dart';
 import 'package:asteria_app/core/ui_kit/ui_kit.dart';
+import 'package:asteria_app/core/ui_kit/widgets/asteria_action_button.dart';
 import 'package:asteria_app/features/onboarding/data/onboarding_data.dart';
 import 'package:asteria_app/features/onboarding/presentation/widgets/intro/onboarding_tour.dart';
 import 'package:flutter/material.dart';
@@ -19,9 +20,8 @@ class OnboardingDemoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Астерия Онбординг',
+    title: 'Asteria',
     debugShowCheckedModeBanner: false,
-    locale: const Locale('ru'),
     localizationsDelegates: const [
       AppLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
@@ -50,7 +50,8 @@ class _DemoPresentationState extends State<_DemoPresentation> {
   Widget build(BuildContext context) {
     if (!_finished) {
       return OnboardingTour(
-        pages: OnboardingData.getPages(context),
+        pages: OnboardingData.getIllustratedPages(context),
+        illustrated: true,
         onPageChanged: (_) {},
         onComplete: () => setState(() => _finished = true),
       );
@@ -65,7 +66,7 @@ class _DemoPresentationState extends State<_DemoPresentation> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Астерия Онбординг',
+                  'Asteria',
                   textAlign: TextAlign.center,
                   style: AppTypography.h2.copyWith(
                     color: AppColors.textInverse,
@@ -74,20 +75,16 @@ class _DemoPresentationState extends State<_DemoPresentation> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Демонстрация завершена',
+                  context.l10n.done,
                   style: AppTypography.text1.copyWith(
                     color: AppColorsDark.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 28),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColorsDark.linkGold,
-                    foregroundColor: AppColorsDark.homeCanvas,
-                    minimumSize: const Size(240, 52),
-                  ),
+                AsteriaActionButton(
+                  width: 240,
+                  text: context.l10n.introStoryReplay,
                   onPressed: () => setState(() => _finished = false),
-                  child: const Text('Открыть онбординг'),
                 ),
               ],
             ),

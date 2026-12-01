@@ -55,6 +55,86 @@ class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
+  /// `Asteria\nYour universe of forecasts and signs`
+  String get onboardingIllustratedWelcomeTitle {
+    return Intl.message(
+      'Asteria\nYour universe of forecasts and signs',
+      name: 'onboardingIllustratedWelcomeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Moon phases, tarot, your birth chart, and personal guidance every day`
+  String get onboardingIllustratedWelcomeDescription {
+    return Intl.message(
+      'Moon phases, tarot, your birth chart, and personal guidance every day',
+      name: 'onboardingIllustratedWelcomeDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Discover what today holds for you`
+  String get onboardingIllustratedDayTitle {
+    return Intl.message(
+      'Discover what today holds for you',
+      name: 'onboardingIllustratedDayTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Moon phases, favorable periods, and guidance`
+  String get onboardingIllustratedDayDescription {
+    return Intl.message(
+      'Moon phases, favorable periods, and guidance',
+      name: 'onboardingIllustratedDayDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find answers through tarot and an AI astrologer`
+  String get onboardingIllustratedTarotTitle {
+    return Intl.message(
+      'Find answers through tarot and an AI astrologer',
+      name: 'onboardingIllustratedTarotTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Readings, advice, and personal interpretations`
+  String get onboardingIllustratedTarotDescription {
+    return Intl.message(
+      'Readings, advice, and personal interpretations',
+      name: 'onboardingIllustratedTarotDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Learn more about yourself and your energy`
+  String get onboardingIllustratedPersonalTitle {
+    return Intl.message(
+      'Learn more about yourself and your energy',
+      name: 'onboardingIllustratedPersonalTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your birth chart and compatibility`
+  String get onboardingIllustratedPersonalDescription {
+    return Intl.message(
+      'Your birth chart and compatibility',
+      name: 'onboardingIllustratedPersonalDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Find your day`
   String get onboardingPage1Title {
     return Intl.message(
@@ -655,6 +735,16 @@ class AppLocalizations {
     return Intl.message(
       'Full access to Dream Dictionary, Tarot, AI Astrologer, and Lunar Calendar',
       name: 'homeProSubscriptionDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full access to Dream Dictionary, Tarot, AI Astrologer, Horoscope, and Lunar Calendar`
+  String get todayProOfferDescription {
+    return Intl.message(
+      'Full access to Dream Dictionary, Tarot, AI Astrologer, Horoscope, and Lunar Calendar',
+      name: 'todayProOfferDescription',
       desc: '',
       args: [],
     );
@@ -1500,6 +1590,26 @@ class AppLocalizations {
     return Intl.message(
       'Affirmation of the day',
       name: 'affirmationOfDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Practice of the day`
+  String get practiceOfDay {
+    return Intl.message(
+      'Practice of the day',
+      name: 'practiceOfDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All practices`
+  String get allPractices {
+    return Intl.message(
+      'All practices',
+      name: 'allPractices',
       desc: '',
       args: [],
     );
@@ -7540,10 +7650,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Welcome ✨ Today your energy asks you to slow down, restore your inner balance and give yourself more rest 🌙`
+  /// `Try slowing down for a moment. What would help you recharge today?`
   String get onboardPreviewAnakraReply {
     return Intl.message(
-      'Welcome ✨ Today your energy asks you to slow down, restore your inner balance and give yourself more rest 🌙',
+      'Try slowing down for a moment. What would help you recharge today?',
       name: 'onboardPreviewAnakraReply',
       desc: '',
       args: [],

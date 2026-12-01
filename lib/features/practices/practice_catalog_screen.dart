@@ -105,6 +105,22 @@ class _Practice {
 
   String metadata(bool ru) =>
       [ru ? '$minutes мин' : '$minutes min', _localized(setup, ru)].join(' · ');
+
+  PracticePlayerSession session(bool ru) => PracticePlayerSession(
+    id: id,
+    scene: scene,
+    subjectAsset: art,
+    title: _localized(title, ru),
+    category: kind.title(ru),
+    metadata: metadata(ru),
+    audioAsset: 'assets/audio/$id-${ru ? 'ru' : 'en'}.m4a',
+    duration: Duration(minutes: minutes),
+    transcript: [
+      for (final (seconds, russian, english) in steps)
+        (seconds.toDouble(), ru ? russian : english),
+    ],
+    previewLabel: ru ? 'Пока без озвучки' : 'Voice recording coming soon',
+  );
 }
 
 String _localized((String, String) value, bool ru) => ru ? value.$1 : value.$2;
@@ -256,7 +272,6 @@ class _PracticeDetailScreen extends StatelessWidget {
   final _Practice practice;
 
   void _openPlayer(BuildContext context, bool ru) {
-    final locale = ru ? 'ru' : 'en';
     Navigator.of(context).push<void>(
       CupertinoPageRoute(
         builder: (playerContext) => AffirmationPlayerScreen(
@@ -271,23 +286,7 @@ class _PracticeDetailScreen extends StatelessWidget {
                 ),
               ),
           autoPlay: true,
-          session: PracticePlayerSession(
-            id: practice.id,
-            scene: practice.scene,
-            subjectAsset: practice.art,
-            title: _localized(practice.title, ru),
-            category: practice.kind.title(ru),
-            metadata: practice.metadata(ru),
-            audioAsset: 'assets/audio/${practice.id}-$locale.m4a',
-            duration: Duration(minutes: practice.minutes),
-            transcript: [
-              for (final (seconds, russian, english) in practice.steps)
-                (seconds.toDouble(), ru ? russian : english),
-            ],
-            previewLabel: ru
-                ? 'Пока без озвучки'
-                : 'Voice recording coming soon',
-          ),
+          session: practice.session(ru),
         ),
       ),
     );
@@ -386,6 +385,10 @@ class _PracticeDetailScreen extends StatelessWidget {
     );
   }
 }
+
+PracticePlayerSession dailyPracticeSession({required bool ru}) => _practices
+    .firstWhere((practice) => practice.id == 'easy-breathing-rhythm')
+    .session(ru);
 
 String? practiceTitleById(String id, bool ru) {
   final practice = _practices.where((item) => item.id == id).firstOrNull;

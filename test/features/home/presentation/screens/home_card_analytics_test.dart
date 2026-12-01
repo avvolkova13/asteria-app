@@ -269,20 +269,20 @@ void main() {
     tester,
   ) async {
     await mount(tester, initialTab: 0);
-    expect(analytics.cards, ['home_tarot_card', 'home_affirmation_card']);
+    expect(analytics.cards, ['home_tarot_card', 'home_practice_card']);
     showTab(2);
     await tester.pump();
     content.loadAffirmation();
     user.signIn();
     await tester.pump();
-    expect(analytics.cards, ['home_tarot_card', 'home_affirmation_card']);
+    expect(analytics.cards, ['home_tarot_card', 'home_practice_card']);
 
     showTab(0);
-    expect(analytics.cards, ['home_tarot_card', 'home_affirmation_card']);
+    expect(analytics.cards, ['home_tarot_card', 'home_practice_card']);
     await tester.pump();
     expect(
       analytics.cards,
-      unorderedEquals(['home_tarot_card', 'home_affirmation_card']),
+      unorderedEquals(['home_tarot_card', 'home_practice_card']),
     );
 
     content.loadAffirmation();
@@ -311,7 +311,7 @@ void main() {
         'home_natal_card',
         'home_compatibility_card',
         'home_tarot_card',
-        'home_affirmation_card',
+        'home_practice_card',
       ]);
       showTab(3);
       await tester.pump();

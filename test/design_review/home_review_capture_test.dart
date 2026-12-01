@@ -1,3 +1,5 @@
+import 'package:asteria_app/features/home/presentation/widgets/affirmation_of_the_day_widget.dart';
+import 'package:asteria_app/features/home/presentation/widgets/home_pro_subscription_card.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -246,6 +248,18 @@ void main() {
 
         await capture('first');
         if (surface == 'main-loaded') {
+          final offer = find.byType(TodaySubscriptionOffer);
+          final practice = find.byType(AffirmationOfTheDayWidget);
+          expect(offer, findsOneWidget);
+          expect(practice, findsOneWidget);
+          expect(
+            find.text(AppLocalizations.current.practiceOfDay),
+            findsOneWidget,
+          );
+          expect(
+            tester.getBottomLeft(offer).dy,
+            lessThanOrEqualTo(tester.getTopLeft(practice).dy),
+          );
           final phase = find.text(
             AppLocalizations.current.moonPhaseWaxingGibbous,
           );
