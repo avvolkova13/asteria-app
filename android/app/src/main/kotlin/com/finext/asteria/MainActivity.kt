@@ -9,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var practiceAudio: PracticeAudioBridge? = null
     private var dictation: DictationBridge? = null
+    private var calendarReminders: CalendarReminderBridge? = null
 
     override fun onStop() {
         dictation?.cancel()
@@ -24,6 +25,9 @@ class MainActivity : FlutterActivity() {
         if (requestCode == DictationBridge.MICROPHONE_REQUEST) {
             dictation?.onMicrophonePermission(grantResults)
         }
+        if (requestCode == CalendarReminderBridge.NOTIFICATIONS_REQUEST) {
+            calendarReminders?.onNotificationPermission()
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -31,12 +35,15 @@ class MainActivity : FlutterActivity() {
         dictation = null
         practiceAudio?.dispose()
         practiceAudio = null
+        calendarReminders?.dispose()
+        calendarReminders = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         dictation = DictationBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        calendarReminders = CalendarReminderBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "asteria/calendar")
             .setMethodCallHandler { call, result ->
                 if (call.method != "today") {

@@ -1439,6 +1439,8 @@
   "planReminderEdit": "Change time",
   "planReminderRemove": "Remove reminder",
   "planReminderDenied": "To get reminders, allow notifications for Asteria in iPhone Settings.",
+  "planReminderAndroidDenied": "To get reminders, allow notifications for Asteria in your device settings.",
+  "planReminderAndroidTiming": "Android may deliver the reminder after the selected time.",
   "planReminderPast": "This time has passed. Choose a later time.",
   "planReminderUnavailable": "Couldn’t update the reminder. Please try again.",
   "planReminderNotificationTitle": "Your plan for today",

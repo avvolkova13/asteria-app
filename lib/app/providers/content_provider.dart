@@ -1814,16 +1814,24 @@ class ContentProvider extends ChangeNotifier with WidgetsBindingObserver {
     UserModel user,
   ) async {
     final existing = user.planetsHousesData;
+    final key = _natalKey(user);
+    if (_backendApi == null || key == null) return existing;
+    final requestedTime = DateTime(
+      key.year,
+      key.month,
+      key.day,
+      key.hour,
+      key.minute,
+    ).toIso8601String().substring(0, 16);
     final hasStructuredNatalContext =
         existing.positions.isNotEmpty &&
-        existing.calculation != null &&
+        (existing.calculation?.localDateTime.startsWith(requestedTime) ??
+            false) &&
         (existing.promptContext?.trim().isNotEmpty ?? false);
     if (hasStructuredNatalContext) {
       return existing;
     }
 
-    final key = _natalKey(user);
-    if (_backendApi == null || key == null) return existing;
     final refreshed = await _fetchNatalCalculation(key);
     final latest = _userProvider.currentUser;
     if (latest == null || _natalKey(latest) != key) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:asteria_app/core/ui_kit/widgets/asteria_entrance.dart';
 import 'package:asteria_app/core/ui_kit/widgets/card_lens_decoration.dart';
 import 'package:asteria_app/app/data/models/lunar_calendar/lunar_recommendation_models.dart';
@@ -24,26 +26,29 @@ class LunarRecommendationsWidget extends StatelessWidget {
       ).compareTo(LunarCardAsset.displayOrder(b.key)),
     );
 
-    return SingleChildScrollView(
-      clipBehavior: Clip.none,
-      scrollDirection: Axis.horizontal,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final task in tasks) ...[
-              if (task.key != tasks.first.key) const SizedBox(width: 16),
-              AsteriaEntrance(
-                key: ValueKey(task.key),
-                replayKey: task.value,
-                child: _LunarRecommendationCard(
-                  title: _taskTitle(context, task.key),
-                  assetName: LunarCardAsset.forTaskKey(task.key),
-                  recommendation: task.value,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        clipBehavior: Clip.none,
+        scrollDirection: Axis.horizontal,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final task in tasks) ...[
+                if (task.key != tasks.first.key) const SizedBox(width: 16),
+                AsteriaEntrance(
+                  key: ValueKey(task.key),
+                  replayKey: task.value,
+                  child: _LunarRecommendationCard(
+                    title: _taskTitle(context, task.key),
+                    assetName: LunarCardAsset.forTaskKey(task.key),
+                    recommendation: task.value,
+                    maxWidth: constraints.maxWidth,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -109,11 +114,13 @@ class _LunarRecommendationCard extends StatelessWidget {
     required this.title,
     required this.recommendation,
     required this.assetName,
+    required this.maxWidth,
   });
 
   final String title;
   final TaskRecommendationModel recommendation;
   final String? assetName;
+  final double maxWidth;
 
   static TextStyle titleStyle(BuildContext context) {
     return context.textTheme.playfairMedium20.copyWith(
@@ -138,11 +145,13 @@ class _LunarRecommendationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageAssetName = assetName;
 
+    final preferredWidth = switch (imageAssetName) {
+      'moon_card_beauty_haircut' || 'moon_card_beauty_hair_coloring' => 304.0,
+      _ => 325.0,
+    };
+
     return Container(
-      width: switch (imageAssetName) {
-        'moon_card_beauty_haircut' || 'moon_card_beauty_hair_coloring' => 304,
-        _ => 325,
-      },
+      width: math.min(preferredWidth, maxWidth),
       padding: const EdgeInsets.all(_padding),
       decoration: CardLensDecoration(
         color: MoonDesignTokens.cardSurface.withValues(alpha: 0.2),

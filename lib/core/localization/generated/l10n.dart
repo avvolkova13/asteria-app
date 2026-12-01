@@ -9005,6 +9005,26 @@ class AppLocalizations {
     );
   }
 
+  /// `To get reminders, allow notifications for Asteria in your device settings.`
+  String get planReminderAndroidDenied {
+    return Intl.message(
+      'To get reminders, allow notifications for Asteria in your device settings.',
+      name: 'planReminderAndroidDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Android may deliver the reminder after the selected time.`
+  String get planReminderAndroidTiming {
+    return Intl.message(
+      'Android may deliver the reminder after the selected time.',
+      name: 'planReminderAndroidTiming',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This time has passed. Choose a later time.`
   String get planReminderPast {
     return Intl.message(

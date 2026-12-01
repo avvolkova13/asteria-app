@@ -1773,6 +1773,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "planReminderAdd": MessageLookupByLibrary.simpleMessage(
       "Напомнить в день плана",
     ),
+    "planReminderAndroidDenied": MessageLookupByLibrary.simpleMessage(
+      "Чтобы получать напоминания, разрешите уведомления для Asteria в настройках устройства.",
+    ),
+    "planReminderAndroidTiming": MessageLookupByLibrary.simpleMessage(
+      "Android может доставить напоминание позже выбранного времени.",
+    ),
     "planReminderAt": m46,
     "planReminderDenied": MessageLookupByLibrary.simpleMessage(
       "Чтобы получать напоминания, разрешите уведомления для Asteria в настройках iPhone.",

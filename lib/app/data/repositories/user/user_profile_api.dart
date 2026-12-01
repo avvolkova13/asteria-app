@@ -80,6 +80,37 @@ class UserProfileApi {
     throw Exception('Arbitrary user profile access is disabled');
   }
 
+  Future<UserModel> updateBirthTime(String userId, DateTime time) async {
+    final current = await getCurrentUser();
+    final personalInfo = current?.personalInfo;
+    final birth = personalInfo?.birthDate;
+    if (current?.id != userId || personalInfo == null || birth == null) {
+      throw StateError('Birth data is unavailable for this account');
+    }
+    final response = await _dio.patch<dynamic>(
+      'api/v1/users/me',
+      data: {
+        'personal_info': personalInfo
+            .copyWith(
+              birthDate: birth.copyWith(birthTime: time, birthTimeKnown: true),
+            )
+            .toJson(),
+      },
+      options: await _userOptions(expectedUid: userId),
+    );
+    final saved = _requireUser(response);
+    final savedBirth = saved.personalInfo?.birthDate;
+    if (_authSession.currentUid != userId ||
+        saved.id != userId ||
+        savedBirth?.birthDate != birth.birthDate ||
+        savedBirth?.hasExactBirthTime != true ||
+        savedBirth?.birthTime?.hour != time.hour ||
+        savedBirth?.birthTime?.minute != time.minute) {
+      throw StateError('Server did not confirm the birth time update');
+    }
+    return saved;
+  }
+
   Future<void> deleteCurrentUser() async {
     final expectedUid = _authSession.currentUid;
     if (expectedUid == null) {

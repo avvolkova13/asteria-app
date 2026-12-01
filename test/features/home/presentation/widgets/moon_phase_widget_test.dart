@@ -373,13 +373,24 @@ void main() {
       );
       expect(boxes.map((box) => box.top).toSet(), hasLength(1));
       expect(paragraph.didExceedMaxLines, isFalse);
-      expect(tester.getTopRight(note).dx, closeTo(width - 16, 1));
+      final city = find.text(_currentLocation().location);
       expect(
-        tester.getTopLeft(note).dx,
-        greaterThan(
-          tester.getTopRight(find.text(_currentLocation().location)).dx,
-        ),
+        tester.renderObject<RenderParagraph>(city).didExceedMaxLines,
+        isFalse,
       );
+      if (width == 320) {
+        expect(
+          tester.getTopLeft(note).dy,
+          greaterThan(tester.getBottomLeft(city).dy),
+        );
+        expect(tester.getTopLeft(note).dx, closeTo(16, 1));
+      } else {
+        expect(tester.getTopRight(note).dx, closeTo(width - 16, 1));
+        expect(
+          tester.getTopLeft(note).dx,
+          greaterThan(tester.getTopRight(city).dx),
+        );
+      }
       expect(tester.takeException(), isNull);
     }
   });
@@ -393,6 +404,38 @@ void main() {
     final city = tester.getRect(find.text(_currentLocation().location));
     final note = tester.getRect(find.text('Учитываем твою локацию и время'));
     expect(note.top, greaterThanOrEqualTo(city.bottom));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact Today keeps the full city visible at 130% text', (
+    tester,
+  ) async {
+    final user = UserModel.empty().copyWith(
+      moonPhase: _moonPhase(15),
+      currentLocation: const CurrentLocationModel(
+        location: 'San Francisco, United States of America',
+        latitude: 37.7749,
+        longitude: -122.4194,
+        source: CurrentLocationSource.manual,
+      ),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpMoonPhaseWidget(tester, moonPhase: _moonPhase(15), user: user);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+
+    final city = find.text(user.currentLocation!.location);
+    final paragraph = tester.renderObject<RenderParagraph>(city);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    final note = find.text('Учитываем твою локацию и время');
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(tester.getBottomLeft(city).dy),
+    );
+    await tester.tap(city);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('это ваш город?', findRichText: true), findsOne);
     expect(tester.takeException(), isNull);
   });
 

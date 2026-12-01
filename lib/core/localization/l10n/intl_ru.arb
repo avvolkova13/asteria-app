@@ -1439,6 +1439,8 @@
   "planReminderEdit": "Изменить время",
   "planReminderRemove": "Убрать напоминание",
   "planReminderDenied": "Чтобы получать напоминания, разрешите уведомления для Asteria в настройках iPhone.",
+  "planReminderAndroidDenied": "Чтобы получать напоминания, разрешите уведомления для Asteria в настройках устройства.",
+  "planReminderAndroidTiming": "Android может доставить напоминание позже выбранного времени.",
   "planReminderPast": "Это время уже прошло. Выберите более позднее время.",
   "planReminderUnavailable": "Не удалось обновить напоминание. Попробуйте ещё раз.",
   "planReminderNotificationTitle": "План на сегодня",

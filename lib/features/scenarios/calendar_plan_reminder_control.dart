@@ -223,7 +223,10 @@ class _ReminderState extends State<CalendarPlanReminderControl>
     final texts = c.l10n;
     final time = _scheduled;
     final error = switch (_error) {
-      PlanReminderResult.denied => texts.planReminderDenied,
+      PlanReminderResult.denied =>
+        widget.reminders.usesInexactTiming
+            ? texts.planReminderAndroidDenied
+            : texts.planReminderDenied,
       PlanReminderResult.past => texts.planReminderPast,
       PlanReminderResult.unavailable => texts.planReminderUnavailable,
       _ => null,
@@ -256,6 +259,13 @@ class _ReminderState extends State<CalendarPlanReminderControl>
             onPressed: _busy ? null : _remove,
             style: TextButton.styleFrom(foregroundColor: AppColors.textInverse),
             child: Text(texts.planReminderRemove),
+          ),
+        if (_available && time != null && widget.reminders.usesInexactTiming)
+          Text(
+            texts.planReminderAndroidTiming,
+            style: AppTypography.text2.copyWith(
+              color: AppColorsDark.textSecondary,
+            ),
           ),
         if (widget.onDeletePlan != null)
           LotusButtons.text(

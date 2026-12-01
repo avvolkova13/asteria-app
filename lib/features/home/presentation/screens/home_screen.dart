@@ -16,6 +16,7 @@ import 'package:asteria_app/features/home/presentation/screens/moon_screen.dart'
 import 'package:asteria_app/features/home/presentation/screens/practices_screen.dart';
 import 'package:asteria_app/features/home/presentation/widgets/widgets_index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -121,17 +122,23 @@ class _HomeScreenState extends State<HomeScreen> {
           const PersonalScreen(),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(bottom: isAndroid ? 8 : 0),
-        child: BottomTabBarWidget(
-          currentIndex: state.currentTabIndex,
-          onTabChanged: (index) {
-            context.read<HomeCubit>().changeTab(index);
-          },
-          onAiAstrologerPressed: () {
-            AnakraChatRoute.push(context);
-          },
-          aiAstrologerAsset: aiAstrologerAsset,
+      bottomNavigationBar: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: isAndroid ? 8 : 0),
+          child: BottomTabBarWidget(
+            currentIndex: state.currentTabIndex,
+            onTabChanged: (index) {
+              context.read<HomeCubit>().changeTab(index);
+            },
+            onAiAstrologerPressed: () {
+              AnakraChatRoute.push(context);
+            },
+            aiAstrologerAsset: aiAstrologerAsset,
+          ),
         ),
       ),
     );

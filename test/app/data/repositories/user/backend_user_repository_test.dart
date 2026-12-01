@@ -9,6 +9,63 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  for (final acceptsTime in [true, false]) {
+    test(
+      'birth time update checks server acknowledgement ($acceptsTime)',
+      () async {
+        final original = _userJson()
+          ..['personal_info'] = {
+            'gender': 'female',
+            'birth_date': {
+              'birth_date': '1995-06-15T00:00:00.000',
+              'birth_time': '0000-11-30T12:00:00.000',
+              'birth_time_known': false,
+            },
+          };
+        final requests = <RequestOptions>[];
+        final dio = Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                requests.add(options);
+                final body = options.data as Map<String, dynamic>?;
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: options.method == 'PATCH' && acceptsTime
+                        ? {...original, ...body!}
+                        : original,
+                  ),
+                );
+              },
+            ),
+          );
+        addTearDown(dio.close);
+        final api = UserProfileApi.forDio(dio, _FakeSession());
+        final result = api.updateBirthTime(
+          'mongo-user',
+          DateTime(0, 0, 0, 0, 0),
+        );
+        if (acceptsTime) {
+          final birth = (await result).personalInfo?.birthDate;
+          expect(birth?.hasExactBirthTime, isTrue);
+          expect(birth?.birthTime?.hour, 0);
+        } else {
+          await expectLater(result, throwsStateError);
+        }
+        expect(requests.map((request) => request.method), ['GET', 'PATCH']);
+        final patch = requests.last.data as Map<String, dynamic>;
+        expect(patch.keys, ['personal_info']);
+        final personal = patch['personal_info'] as Map<String, dynamic>;
+        expect(personal['gender'], 'female');
+        final birth = personal['birth_date'] as Map<String, dynamic>;
+        expect(birth['birth_date'], '1995-06-15T00:00:00.000');
+        expect(birth['birth_time_known'], isTrue);
+      },
+    );
+  }
+
   for (final status in [404, 500]) {
     test('profile HTTP $status distinguishes absence from failure', () async {
       final adapter = _UserProfileAdapter()..getStatus = status;

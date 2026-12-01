@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:asteria_app/core/ui_kit/widgets/input_bubble_surface.dart';
 import 'package:asteria_app/core/ui_kit/widgets/lotus_feedback.dart';
 import 'package:asteria_app/core/ui_kit/ui_kit.dart';
@@ -11,6 +13,7 @@ class CodeInputWidget extends StatefulWidget {
   final VoidCallback? onErrorCleared;
   final int? clearTrigger;
   final int codeLength;
+  final double keyboardInset;
 
   const CodeInputWidget({
     super.key,
@@ -20,6 +23,7 @@ class CodeInputWidget extends StatefulWidget {
     this.onErrorCleared,
     this.clearTrigger,
     this.codeLength = 4,
+    this.keyboardInset = 0,
   });
 
   @override
@@ -34,6 +38,15 @@ class _CodeInputWidgetState extends State<CodeInputWidget> {
   @override
   void didUpdateWidget(CodeInputWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.keyboardInset > oldWidget.keyboardInset) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_focusNode.hasFocus) return;
+        Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      });
+    }
     if (widget.clearTrigger != null &&
         widget.clearTrigger != oldWidget.clearTrigger) {
       Future.microtask(() {
@@ -73,105 +86,103 @@ class _CodeInputWidgetState extends State<CodeInputWidget> {
     final spacing = widget.codeLength > 4 ? 8.0 : 12.0;
     final totalWidth =
         boxWidth * widget.codeLength + spacing * (widget.codeLength - 1);
+    final digitStyle = context.textTheme.inverseUrbanistSemiBold20.copyWith(
+      color: AppColors.white,
+    );
+    final cellHeight = math.max(
+      50.0,
+      MediaQuery.textScalerOf(context).scale(digitStyle.fontSize ?? 20) * 1.35,
+    );
     return AutofillGroup(
       child: Column(
         children: [
           LotusTap(
             onTap: () => _focusNode.requestFocus(),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                ExcludeSemantics(
-                  child: ListenableBuilder(
-                    listenable: _focusNode,
-                    builder: (context, _) => Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(widget.codeLength, (index) {
-                        final digit = _controller.text.length > index
-                            ? _controller.text[index]
-                            : '';
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            right: index == widget.codeLength - 1 ? 0 : spacing,
-                          ),
-                          child: SizedBox(
-                            width: boxWidth,
-                            height: 50,
-                            child: InputBubbleSurface(
-                              surfaceBrightness: Brightness.dark,
-                              borderRadius: BorderRadius.circular(14),
-                              hasError: widget.isError,
-                              focused:
-                                  _focusNode.hasFocus &&
-                                  index == _controller.text.length,
-                              child: Center(
-                                child: Text(
-                                  digit,
-                                  style: context
-                                      .textTheme
-                                      .inverseUrbanistSemiBold20
-                                      .copyWith(color: AppColors.white),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: totalWidth),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: ListenableBuilder(
+                      listenable: _focusNode,
+                      builder: (context, _) => Row(
+                        spacing: spacing,
+                        children: List.generate(widget.codeLength, (index) {
+                          final digit = _controller.text.length > index
+                              ? _controller.text[index]
+                              : '';
+                          return Expanded(
+                            child: SizedBox(
+                              height: cellHeight,
+                              child: InputBubbleSurface(
+                                surfaceBrightness: Brightness.dark,
+                                borderRadius: BorderRadius.circular(14),
+                                hasError: widget.isError,
+                                focused:
+                                    _focusNode.hasFocus &&
+                                    index == _controller.text.length,
+                                child: Center(
+                                  child: Text(digit, style: digitStyle),
                                 ),
                               ),
                             ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: ClipRect(
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          inputDecorationTheme: const InputDecorationTheme(
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
+                            filled: true,
+                            fillColor: Colors.transparent,
                           ),
-                        );
-                      }),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  width: totalWidth,
-                  height: 50,
-                  child: ClipRect(
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        inputDecorationTheme: const InputDecorationTheme(
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                          filled: true,
-                          fillColor: Colors.transparent,
                         ),
-                      ),
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _focusNode,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.done,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(widget.codeLength),
-                        ],
-                        maxLength: widget.codeLength,
-                        showCursor: false,
-                        cursorColor: Colors.transparent,
-                        enableInteractiveSelection: false,
-                        style: const TextStyle(
-                          color: Colors.transparent,
-                          fontSize: 1,
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(widget.codeLength),
+                          ],
+                          maxLength: widget.codeLength,
+                          showCursor: false,
+                          cursorColor: Colors.transparent,
+                          enableInteractiveSelection: false,
+                          style: const TextStyle(
+                            color: Colors.transparent,
+                            fontSize: 1,
+                          ),
+                          decoration: const InputDecoration(
+                            counterText: '',
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
+                            filled: false,
+                          ),
+                          onChanged: _onCodeChanged,
                         ),
-                        decoration: const InputDecoration(
-                          counterText: '',
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                          filled: false,
-                        ),
-                        onChanged: _onCodeChanged,
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           if (widget.isError && widget.errorMessage != null) ...[

@@ -1,3 +1,4 @@
+import 'package:asteria_app/app/data/repositories/user/user_profile_api.dart';
 import 'package:asteria_app/core/ui_kit/widgets/modal_glass_surface.dart';
 import 'package:asteria_app/core/ui_kit/widgets/asteria_entrance.dart';
 import 'package:asteria_app/core/ui_kit/widgets/lotus_feedback.dart';
@@ -14,6 +15,7 @@ import 'package:asteria_app/core/ui_kit/ui_kit.dart';
 import 'package:asteria_app/features/monetization/presentation/monetization_provider.dart';
 import 'package:asteria_app/features/home/presentation/widgets/subscription_status_widget.dart';
 import 'package:asteria_app/features/home/presentation/widgets/profile_avatar.dart';
+import 'package:asteria_app/features/profile_flow/profile_birth_data.dart';
 import 'package:asteria_app/features/profile_flow/profile_flow_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +64,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _onShopTap(BuildContext context) {
     _trackMenuClick('shop');
     ShopRoute.push(context);
+  }
+
+  void _onBirthDataTap(BuildContext context) {
+    final provider = context.read<UserProvider>();
+    final user = provider.currentUser;
+    final birth = user?.personalInfo?.birthDate;
+    if (user == null || birth == null) return;
+    final time = birth.birthTime;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProfileBirthDataScreen(
+          date: birth.birthDate,
+          time: birth.hasExactBirthTime && time != null
+              ? TimeOfDay.fromDateTime(time)
+              : null,
+          onSave: (time) async {
+            if (provider.currentUser?.id != user.id) {
+              throw StateError('Birth time cannot be saved');
+            }
+            final saved = await di.get<UserProfileApi>().updateBirthTime(
+              user.id,
+              DateTime(0, 0, 0, time.hour, time.minute),
+            );
+            if (provider.currentUser?.id != user.id) {
+              throw StateError('User changed');
+            }
+            await di.get<UserRepository>().setCurrentUser(saved);
+            provider.applyServerUserSnapshot(saved);
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _onSiteTap(BuildContext context) async {
@@ -260,6 +294,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 8),
                     LayoutBuilder(
                       builder: (context, constraints) {
+                        final showBirthData =
+                            user?.personalInfo?.birthDate != null &&
+                            di.isRegistered<UserProfileApi>();
                         final labelSize = MediaQuery.textScalerOf(
                           context,
                         ).scale(17);
@@ -300,9 +337,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 'profile_site_icon',
                                 _onSiteTap,
                               ),
+                              if (showBirthData)
+                                (
+                                  birthDataLabel(context),
+                                  'sub/calendar_icon',
+                                  _onBirthDataTap,
+                                ),
                             ])
                               SizedBox(
-                                width: icon == 'profile_site_icon'
+                                width:
+                                    !showBirthData &&
+                                        icon == 'profile_site_icon'
                                     ? constraints.maxWidth
                                     : tileWidth,
                                 child: _ProfileMenuCard(

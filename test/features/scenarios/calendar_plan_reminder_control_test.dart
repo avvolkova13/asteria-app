@@ -9,8 +9,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Reminders extends CalendarPlanReminders {
+  _Reminders({this.usesInexactTiming = false});
+
   @override
   bool supported = true;
+  @override
+  final bool usesInexactTiming;
   final times = <(String, String), DateTime>{};
   var result = PlanReminderResult.scheduled;
   var notificationBody = '';
@@ -121,17 +125,26 @@ void main() {
     },
   );
 
-  testWidgets('permission denial is explained without a false confirmation', (
-    tester,
-  ) async {
-    final reminders = _Reminders()..result = PlanReminderResult.denied;
-    await show(tester, reminders, day);
-    await tap(tester, 'Напомнить в день плана');
-    await tap(tester, 'Выбрать');
-    expect(find.textContaining('настройках iPhone'), findsOneWidget);
-    expect(find.text('Убрать напоминание'), findsNothing);
-    expect(reminders.times, isEmpty);
-  });
+  for (final android in [false, true]) {
+    testWidgets(
+      'permission denial is explained without a false confirmation (Android: $android)',
+      (tester) async {
+        final reminders = _Reminders(usesInexactTiming: android)
+          ..result = PlanReminderResult.denied;
+        await show(tester, reminders, day);
+        await tap(tester, 'Напомнить в день плана');
+        await tap(tester, 'Выбрать');
+        expect(
+          find.textContaining(
+            android ? 'настройках устройства' : 'настройках iPhone',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Убрать напоминание'), findsNothing);
+        expect(reminders.times, isEmpty);
+      },
+    );
+  }
 
   testWidgets(
     'past plans and unsupported platforms have no dead reminder button',

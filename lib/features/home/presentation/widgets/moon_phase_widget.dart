@@ -1438,8 +1438,6 @@ class _LocationBlock extends StatelessWidget {
                 Flexible(
                   child: Text(
                     location!.location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: context.textTheme.urbanistRegular12.copyWith(
                       fontFamily: 'Onest',
                       color: AppColors.textInverse,
@@ -1451,36 +1449,22 @@ class _LocationBlock extends StatelessWidget {
               ],
             ),
           );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked =
-            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(275);
-        final note = Text(
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      overflowAlignment: OverflowBarAlignment.start,
+      spacing: 8,
+      overflowSpacing: 2,
+      children: [
+        city,
+        Text(
           context.l10n.moonLocationNote,
-          textAlign: stacked ? TextAlign.start : TextAlign.end,
           style: context.textTheme.tertiaryUrbanistRegular12.copyWith(
             fontFamily: 'Onest',
             color: AppColorsDark.textSecondary,
             height: 1.2,
           ),
-        );
-        if (stacked) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [city, const SizedBox(height: 2), note],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(child: city),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: constraints.maxWidth * .75),
-              child: FittedBox(fit: BoxFit.scaleDown, child: note),
-            ),
-          ],
-        );
-      },
+        ),
+      ],
     );
   }
 }

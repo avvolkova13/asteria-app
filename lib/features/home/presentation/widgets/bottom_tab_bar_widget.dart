@@ -7,13 +7,17 @@ import 'package:asteria_app/core/ui_kit/widgets/lotus_raster_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-const _barContentHeight = 66.0;
+const _barMaxWidth = 640.0;
 const _barTopPadding = 10.0;
 const _barHorizontalPadding = 14.0;
 const _compactHorizontalPadding = 8.0;
 const _buttonGap = 9.0;
 const _compactButtonGap = 6.0;
 const _tabsHeight = 62.0;
+const _tabsHorizontalInset = 4.0;
+const _labelHorizontalInset = 4.0;
+const _tabIconHeight = 26.0;
+const _tabIconGap = 2.0;
 const _barBottomPadding = 8.0;
 const _aiButtonSize = 58.0;
 
@@ -35,60 +39,140 @@ class BottomTabBarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomPadding =
         MediaQuery.paddingOf(context).bottom + _barBottomPadding;
+    final labels = [
+      context.l10n.navigationToday,
+      context.l10n.navigationCalendar,
+      context.l10n.navPractices,
+      context.l10n.navigationReadings,
+    ];
+    final textScaler = MediaQuery.textScalerOf(context);
+    final usesLargeText =
+        textScaler.scale(AppTypography.tabBar.fontSize!) >
+        AppTypography.tabBar.fontSize!;
 
     return ColoredBox(
       color: AppColorsDark.homeCanvas,
-      child: SizedBox(
-        height: _barTopPadding + _barContentHeight + bottomPadding,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 360;
-              final horizontalPadding = isCompact
-                  ? _compactHorizontalPadding
-                  : _barHorizontalPadding;
-              final gap = isCompact ? _compactButtonGap : _buttonGap;
-
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  _barTopPadding,
-                  horizontalPadding,
-                  0,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: _tabsHeight,
-                        child: _LiquidTabStrip(
-                          index: currentIndex,
-                          onChanged: onTabChanged,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _barMaxWidth),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompact = constraints.maxWidth < 360;
+                final horizontalPadding = isCompact
+                    ? _compactHorizontalPadding
+                    : _barHorizontalPadding;
+                final gap = isCompact ? _compactButtonGap : _buttonGap;
+                final tabsWidth =
+                    constraints.maxWidth -
+                    2 * horizontalPadding -
+                    gap -
+                    _aiButtonSize;
+                final innerWidth = tabsWidth - 2 * _tabsHorizontalInset;
+                final needsGrid =
+                    usesLargeText &&
+                    _labelSize(context, labels).width >
+                        innerWidth / labels.length - 2 * _labelHorizontalInset;
+                final columns = needsGrid ? 2 : labels.length;
+                final labelWidth = math.max(
+                  1.0,
+                  innerWidth / columns - 2 * _labelHorizontalInset,
+                );
+                final rowHeight = usesLargeText
+                    ? math.max(
+                        needsGrid ? 48.0 : _tabsHeight,
+                        _labelSize(
+                              context,
+                              labels,
+                              maxWidth: labelWidth,
+                            ).height +
+                            _tabIconHeight +
+                            _tabIconGap +
+                            12,
+                      )
+                    : _tabsHeight;
+                final tabsHeight = needsGrid ? 2 * rowHeight + 8 : rowHeight;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    _barTopPadding + 2,
+                    horizontalPadding,
+                    bottomPadding + 2,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: tabsHeight,
+                          child: needsGrid
+                              ? _GridTabStrip(
+                                  index: currentIndex,
+                                  onChanged: onTabChanged,
+                                  labels: labels,
+                                )
+                              : _LiquidTabStrip(
+                                  index: currentIndex,
+                                  onChanged: onTabChanged,
+                                  labels: labels,
+                                  usesLargeText: usesLargeText,
+                                ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: gap),
-                    if (onAiAstrologerPressed != null)
-                      Semantics(
-                        button: true,
-                        label: context.l10n.anakraTitle,
-                        child: LotusTap(
-                          onTap: onAiAstrologerPressed,
-                          behavior: HitTestBehavior.opaque,
-                          child: AnakraIdleBadge(assetPath: aiAstrologerAsset),
-                        ),
-                      )
-                    else
-                      const SizedBox.square(dimension: _aiButtonSize),
-                  ],
-                ),
-              );
-            },
+                      SizedBox(width: gap),
+                      if (onAiAstrologerPressed != null)
+                        Semantics(
+                          button: true,
+                          label: context.l10n.anakraTitle,
+                          child: LotusTap(
+                            onTap: onAiAstrologerPressed,
+                            behavior: HitTestBehavior.opaque,
+                            child: AnakraIdleBadge(
+                              assetPath: aiAstrologerAsset,
+                            ),
+                          ),
+                        )
+                      else
+                        const SizedBox.square(dimension: _aiButtonSize),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Size _labelSize(
+    BuildContext context,
+    List<String> labels, {
+    double maxWidth = double.infinity,
+  }) {
+    final style = MediaQuery.boldTextOf(context)
+        ? AppTypography.tabBarSemiBold.copyWith(fontWeight: FontWeight.bold)
+        : AppTypography.tabBarSemiBold;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.localeOf(context),
+    );
+    var height = 0.0;
+    var width = 0.0;
+    try {
+      for (final label in labels) {
+        painter.text = TextSpan(text: label, style: style);
+        painter.layout(maxWidth: maxWidth);
+        height = math.max(height, painter.height);
+        width = math.max(width, painter.width);
+      }
+      return Size(width, height);
+    } finally {
+      painter.dispose();
+    }
   }
 }
 
@@ -311,11 +395,156 @@ Path _messageBubblePath(Size size) {
     ..close();
 }
 
-class _LiquidTabStrip extends StatefulWidget {
-  const _LiquidTabStrip({required this.index, required this.onChanged});
+BoxDecoration _tabSurface(double radius) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  gradient: const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xc046344f), Color(0xd2251b31), Color(0xcf44354b)],
+  ),
+  border: Border.all(color: AppColors.white.withValues(alpha: .16)),
+);
+
+class _GridTabStrip extends StatelessWidget {
+  const _GridTabStrip({
+    required this.index,
+    required this.onChanged,
+    required this.labels,
+  });
 
   final int index;
   final ValueChanged<int> onChanged;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: _tabSurface(24),
+    child: Padding(
+      padding: const EdgeInsets.all(_tabsHorizontalInset),
+      child: Column(
+        children: [
+          for (var start = 0; start < labels.length; start += 2)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var i = start; i < start + 2; i++)
+                    Expanded(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: index == i
+                              ? AppColors.white.withValues(alpha: .12)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          border: index == i
+                              ? Border.all(
+                                  color: AppColors.white.withValues(alpha: .31),
+                                  width: .8,
+                                )
+                              : null,
+                        ),
+                        child: _TabItem(
+                          index: i,
+                          label: labels[i],
+                          selected: index == i,
+                          onActivate: () => onChanged(i),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _TabItem extends StatelessWidget {
+  const _TabItem({
+    required this.index,
+    required this.label,
+    required this.selected,
+    required this.onActivate,
+    this.shrinkLabel = false,
+  });
+
+  static const _assets = ['home', 'moon', 'practice', 'personal'];
+
+  final int index;
+  final String label;
+  final bool selected;
+  final VoidCallback onActivate;
+  final bool shrinkLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = selected
+        ? AppTypography.tabBarSemiBold
+        : AppTypography.tabBar;
+    final text = Text(
+      label,
+      maxLines: shrinkLabel ? 1 : null,
+      textAlign: TextAlign.center,
+      style: style.copyWith(
+        color: AppColors.white.withValues(alpha: selected ? 1 : .78),
+      ),
+    );
+    return LotusFeedback(
+      onActivate: onActivate,
+      keyboard: true,
+      builder: (activate) => Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        onTap: activate,
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: activate,
+            child: SizedBox.expand(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  LotusRasterIcon(
+                    'assets/icons/nav_bar/clay_${_assets[index]}.webp',
+                    width: 28,
+                    height: _tabIconHeight,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: _tabIconGap),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _labelHorizontalInset,
+                      ),
+                      child: shrinkLabel
+                          ? FittedBox(fit: BoxFit.scaleDown, child: text)
+                          : text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiquidTabStrip extends StatefulWidget {
+  const _LiquidTabStrip({
+    required this.index,
+    required this.onChanged,
+    required this.labels,
+    required this.usesLargeText,
+  });
+
+  final int index;
+  final ValueChanged<int> onChanged;
+  final List<String> labels;
+  final bool usesLargeText;
 
   @override
   State<_LiquidTabStrip> createState() => _LiquidTabStripState();
@@ -337,7 +566,6 @@ class _LiquidTabStripState extends State<_LiquidTabStrip>
     ratio: .98,
   );
   int? _target;
-  static const _assets = ['home', 'moon', 'practice', 'personal'];
 
   bool _reduced = false;
   bool _dragging = false;
@@ -397,28 +625,11 @@ class _LiquidTabStripState extends State<_LiquidTabStrip>
   Widget build(BuildContext context) {
     const ink = AppColors.white;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final labels = [
-      context.l10n.navigationToday,
-      context.l10n.navigationCalendar,
-      context.l10n.navPractices,
-      context.l10n.navigationReadings,
-    ];
+    final labels = widget.labels;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: const [
-            Color(0xc046344f),
-            Color(0xd2251b31),
-            Color(0xcf44354b),
-          ],
-        ),
-        border: Border.all(color: ink.withValues(alpha: .16)),
-      ),
+      decoration: _tabSurface(100),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: _tabsHorizontalInset),
         child: LayoutBuilder(
           builder: (context, bounds) {
             final slot = bounds.maxWidth / labels.length;
@@ -482,70 +693,15 @@ class _LiquidTabStripState extends State<_LiquidTabStrip>
                       children: [
                         for (var i = 0; i < labels.length; i++)
                           Expanded(
-                            child: LotusFeedback(
+                            child: _TabItem(
+                              index: i,
+                              label: labels[i],
+                              selected: widget.index == i,
+                              shrinkLabel: !widget.usesLargeText,
                               onActivate: () {
                                 _settleOn(i);
                                 widget.onChanged(i);
                               },
-                              keyboard: true,
-                              builder: (activate) => Semantics(
-                                button: true,
-                                selected: widget.index == i,
-                                label: labels[i],
-                                onTap: activate,
-                                child: ExcludeSemantics(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: activate,
-                                    child: SizedBox.expand(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          LotusRasterIcon(
-                                            'assets/icons/nav_bar/clay_${_assets[i]}.webp',
-                                            width: 28,
-                                            height: 26,
-                                            fit: BoxFit.contain,
-                                            excludeFromSemantics: true,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Flexible(
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 4,
-                                                  ),
-                                              child: FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Text(
-                                                  labels[i],
-                                                  maxLines: 1,
-                                                  style:
-                                                      (widget.index == i
-                                                              ? AppTypography
-                                                                    .tabBarSemiBold
-                                                              : AppTypography
-                                                                    .tabBar)
-                                                          .copyWith(
-                                                            color: ink.withValues(
-                                                              alpha:
-                                                                  widget.index ==
-                                                                      i
-                                                                  ? 1
-                                                                  : .78,
-                                                            ),
-                                                          ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                       ],
