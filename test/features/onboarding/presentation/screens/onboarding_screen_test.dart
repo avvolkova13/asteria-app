@@ -172,6 +172,21 @@ void main() {
           );
           expect(practice, findsOneWidget);
           expect(find.text(l10n.practiceOfDay), findsOneWidget);
+          final practiceTitle = tester
+              .widget<AffirmationOfTheDayWidget>(practice)
+              .practice!
+              .title;
+          final illustration = find.byKey(
+            const ValueKey('daily-practice-preview-illustration'),
+          );
+          expect(
+            tester.getRect(illustration).top,
+            greaterThan(tester.getRect(find.text(practiceTitle)).bottom),
+          );
+          expect(
+            tester.getSize(practice).width,
+            greaterThan(tester.getSize(lunar).width),
+          );
           expect(
             tester.getRect(practice).top,
             greaterThan(tester.getRect(lunar).bottom),

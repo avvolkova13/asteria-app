@@ -121,6 +121,19 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
     final preview = widget.onOpenCollection == null;
     const linkColor = AppColorsDark.linkGold;
     const radius = BorderRadius.all(Radius.circular(AsteriaCardRadii.card));
+    Widget artwork({bool showBackground = true, bool showSubject = true}) =>
+        PlayerArtwork(
+          position: player?.position ?? _resumeAt,
+          duration:
+              player?.duration ??
+              practice?.duration ??
+              const Duration(seconds: 75),
+          scene: practice?.scene ?? PracticeScene.lotus,
+          subjectAsset: practice?.subjectAsset,
+          playing: playing,
+          showBackground: showBackground,
+          showSubject: showSubject,
+        );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: preview ? 0 : 16),
       child: ClipRRect(
@@ -140,16 +153,7 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
                       onTap: preview ? null : _toggle,
                       child: RepaintBoundary(
                         child: ScenarioSkyScope(
-                          child: PlayerArtwork(
-                            position: player?.position ?? _resumeAt,
-                            duration:
-                                player?.duration ??
-                                practice?.duration ??
-                                const Duration(seconds: 75),
-                            scene: practice?.scene ?? PracticeScene.lotus,
-                            subjectAsset: practice?.subjectAsset,
-                            playing: playing,
-                          ),
+                          child: artwork(showSubject: !preview),
                         ),
                       ),
                     ),
@@ -184,7 +188,23 @@ class _AffirmationOfTheDayState extends State<AffirmationOfTheDayWidget> {
                         ),
                       ),
                     ],
-                    SizedBox(height: preview ? 76 : 94),
+                    if (preview) ...[
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        key: const ValueKey(
+                          'daily-practice-preview-illustration',
+                        ),
+                        width: double.infinity,
+                        height: 64,
+                        child: ClipRect(
+                          child: Transform.scale(
+                            scale: 1.3,
+                            child: artwork(showBackground: false),
+                          ),
+                        ),
+                      ),
+                    ] else
+                      const SizedBox(height: 94),
                     if (!preview)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,

@@ -122,7 +122,12 @@ class OnboardingPageWidget extends StatelessWidget {
               const SizedBox(height: 14),
               Padding(
                 key: ValueKey('onboarding-visual-${page.pageIndex}'),
-                padding: EdgeInsets.symmetric(horizontal: isWelcome ? 0 : 16),
+                padding: EdgeInsets.symmetric(
+                  horizontal:
+                      isWelcome || page.visualKind == OnboardingVisualKind.daily
+                      ? 0
+                      : 16,
+                ),
                 child: switch (page.visualKind) {
                   OnboardingVisualKind.hero => const _WelcomePortrait(),
                   OnboardingVisualKind.daily => const OnboardingDailyVisual(),

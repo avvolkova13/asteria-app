@@ -32,87 +32,105 @@ class OnboardingDailyVisual extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 416),
+        constraints: const BoxConstraints(maxWidth: 448),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                const fullStripWidth = 5 * _tileWidth + 4 * _tileGap;
-                final count = constraints.maxWidth >= fullStripWidth ? 5 : 3;
-                final first = _selectedIndex - count ~/ 2;
-                return Row(
-                  children: [
-                    for (var i = first; i < first + count; i++) ...[
-                      if (i > first) const SizedBox(width: _tileGap),
-                      Expanded(child: _dayTile(i)),
-                    ],
-                  ],
-                );
-              },
-            ),
-            if (selected != null) ...[
-              const SizedBox(height: 12),
-              HomeGlassSurface(
-                key: const ValueKey('onboarding-lunar-day-context'),
-                animateEntrance: false,
-                tint: MoonDesignTokens.calendarSurface,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const fullStripWidth = 5 * _tileWidth + 4 * _tileGap;
+                      final count = constraints.maxWidth >= fullStripWidth
+                          ? 5
+                          : 3;
+                      final first = _selectedIndex - count ~/ 2;
+                      return Row(
                         children: [
-                          Image.asset(
-                            MoonPhaseDayImage.resolve(
-                              selected.phase.illustrativeMoonAge,
-                            ),
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          for (var i = first; i < first + count; i++) ...[
+                            if (i > first) const SizedBox(width: _tileGap),
+                            Expanded(child: _dayTile(i)),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                  if (selected != null) ...[
+                    const SizedBox(height: 12),
+                    HomeGlassSurface(
+                      key: const ValueKey('onboarding-lunar-day-context'),
+                      animateEntrance: false,
+                      tint: MoonDesignTokens.calendarSurface,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Text(
-                                  DateFormat.MMMMEEEEd(
-                                    locale,
-                                  ).format(_selectedDate),
-                                  style: AppTypography.text2.copyWith(
-                                    color: AppColorsDark.textSecondary,
+                                Image.asset(
+                                  MoonPhaseDayImage.resolve(
+                                    selected.phase.illustrativeMoonAge,
                                   ),
+                                  width: 56,
+                                  height: 56,
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  selected.phase.label(context),
-                                  style: context.textTheme.playfairMedium20
-                                      .copyWith(color: AppColors.textInverse),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        DateFormat.MMMMEEEEd(
+                                          locale,
+                                        ).format(_selectedDate),
+                                        style: AppTypography.text2.copyWith(
+                                          color: AppColorsDark.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        selected.phase.label(context),
+                                        style: context
+                                            .textTheme
+                                            .playfairMedium20
+                                            .copyWith(
+                                              color: AppColors.textInverse,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        selected.describeNextEvent(context),
-                        style: AppTypography.text2.copyWith(
-                          color: AppColorsDark.textSecondary,
+                            const SizedBox(height: 12),
+                            Text(
+                              selected.describeNextEvent(context),
+                              style: AppTypography.text2.copyWith(
+                                color: AppColorsDark.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
             const SizedBox(height: 12),
-            AffirmationOfTheDayWidget.preview(
-              practice: dailyPracticeSession(
-                ru: Localizations.localeOf(context).languageCode == 'ru',
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: AffirmationOfTheDayWidget.preview(
+                practice: dailyPracticeSession(
+                  ru: Localizations.localeOf(context).languageCode == 'ru',
+                ),
               ),
             ),
           ],
