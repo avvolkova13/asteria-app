@@ -118,6 +118,46 @@ void main() {
     },
   );
 
+  testWidgets('fits each card inside the compact calendar viewport', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const advice = TaskRecommendationModel(
+      status: RecommendationStatus.neutral,
+      description: 'Подробная рекомендация на выбранный день.',
+    );
+    await tester.pumpWidget(
+      _app(
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: LunarRecommendationsWidget(
+            recommendation: SphereRecommendationModel(
+              status: RecommendationStatus.neutral,
+              tasks: {'haircut': advice, 'houseplants': advice},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scroll = find.byType(SingleChildScrollView);
+    final viewport = tester.getRect(scroll);
+    final first = tester.getRect(find.byKey(const ValueKey('haircut')));
+    expect(first.left, viewport.left);
+    expect(first.right, lessThanOrEqualTo(viewport.right));
+    await tester.drag(scroll, const Offset(-360, 0));
+    await tester.pumpAndSettle();
+    final last = tester.getRect(find.byKey(const ValueKey('houseplants')));
+    expect(last.left, greaterThanOrEqualTo(viewport.left));
+    expect(last.right, viewport.right);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders English titles for current backend task keys', (
     tester,
   ) async {

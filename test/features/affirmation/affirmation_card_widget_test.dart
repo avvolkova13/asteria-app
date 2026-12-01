@@ -101,6 +101,10 @@ void main() {
     testWidgets(
       'built-in English recordings are available before the server responds',
       (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(740, 390);
+        tester.view.padding = const FakeViewPadding(left: 48, right: 24);
+        addTearDown(tester.view.reset);
         final content = _DelayedContent();
         final account = _Account();
         di.registerSingleton<ContentProvider>(content);
@@ -129,6 +133,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(content.loadAttempts, 1);
         final stack = find.byKey(const ValueKey('affirmation_card_stack_love'));
+        expect(tester.getRect(stack).left, greaterThanOrEqualTo(48));
+        expect(tester.getRect(stack).right, lessThanOrEqualTo(716));
         final initialIds = tester
             .widget<AffirmationCardStack>(stack)
             .affirmations

@@ -193,6 +193,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('landscape tablet preserves the back button touch target', (
+    tester,
+  ) async {
+    bloc = OnboardingBloc(settings);
+    await _pumpOnboarding(
+      tester,
+      bloc,
+      locale: const Locale('ru'),
+      size: const Size(700, 640),
+      padding: const EdgeInsets.only(top: 24, bottom: 16),
+      textScale: 2,
+      onComplete: () => completions++,
+    );
+    await tester.tap(_cta(tester));
+    await tester.pumpAndSettle();
+    _expectPage(tester, bloc, 1);
+
+    final context = tester.element(find.byType(OnboardingScreen));
+    final back = find.byTooltip(
+      MaterialLocalizations.of(context).backButtonTooltip,
+    );
+    final rect = tester.getRect(back);
+    expect(rect.width, greaterThanOrEqualTo(44));
+    expect(rect.height, greaterThanOrEqualTo(44));
+    expect(back.hitTestable(), findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    _expectPage(tester, bloc, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'all scenes advance automatically without feature taps or audio',
     (tester) async {

@@ -221,7 +221,10 @@ class _CurrentLocationControlsState extends State<CurrentLocationControls> {
         child: LotusInkTap(
           onTap: _isSavingManual ? null : _openCitySelection,
           borderRadius: BorderRadius.circular(8),
-          child: SizedBox(height: 44, child: label),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: label,
+          ),
         ),
       );
     }

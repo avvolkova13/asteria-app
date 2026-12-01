@@ -67,75 +67,82 @@ class _AffirmationScreenState extends State<AffirmationScreen> {
     return BaseScaffold(
       child: ColoredBox(
         color: _affirmationSurface,
-        child: DeckCatalogScroll(
-          child: CustomScrollView(
-            physics: const ClampingScrollPhysics(),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                floating: false,
-                delegate: _AffirmationTopNavBarDelegate(
-                  topInset: MediaQuery.paddingOf(context).top,
-                  toolbarHeight: AsteriaTopBarMetrics.heightOf(context),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 22, 16, 34),
-                sliver: SliverToBoxAdapter(
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([
-                      userProvider,
-                      contentProvider,
-                    ]),
-                    builder: (context, _) {
-                      final hasSubscription =
-                          MonetizationProvider.maybeOf(context)?.effectivePro ??
-                          false;
-
-                      final isRussian =
-                          Localizations.localeOf(context).languageCode == 'ru';
-                      return Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1080),
-                          child: PracticeDeckShelf(
-                            sections: [
-                              for (final category in categories)
-                                AffirmationCategoryWidget(
-                                  key: ValueKey(
-                                    'affirmation_category_$category',
-                                  ),
-                                  category: category,
-                                  affirmations: isRussian
-                                      ? mergeRecordedAffirmations(
-                                          category,
-                                          contentProvider
-                                              .getAffirmationsByCategory(
-                                                category,
-                                              ),
-                                        )
-                                      : mergeEnglishRecordedAffirmations(
-                                          category,
-                                          contentProvider
-                                              .getAffirmationsByCategory(
-                                                category,
-                                              ),
-                                        ),
-                                  showAffirmations:
-                                      hasSubscription ||
-                                      freeAffirmationCategoryIds.contains(
-                                        category,
-                                      ),
-                                  showSwipeHint: category == categories.first,
-                                ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: DeckCatalogScroll(
+            child: CustomScrollView(
+              physics: const ClampingScrollPhysics(),
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  floating: false,
+                  delegate: _AffirmationTopNavBarDelegate(
+                    topInset: MediaQuery.paddingOf(context).top,
+                    toolbarHeight: AsteriaTopBarMetrics.heightOf(context),
                   ),
                 ),
-              ),
-            ],
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 34),
+                  sliver: SliverToBoxAdapter(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        userProvider,
+                        contentProvider,
+                      ]),
+                      builder: (context, _) {
+                        final hasSubscription =
+                            MonetizationProvider.maybeOf(
+                              context,
+                            )?.effectivePro ??
+                            false;
+
+                        final isRussian =
+                            Localizations.localeOf(context).languageCode ==
+                            'ru';
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1080),
+                            child: PracticeDeckShelf(
+                              sections: [
+                                for (final category in categories)
+                                  AffirmationCategoryWidget(
+                                    key: ValueKey(
+                                      'affirmation_category_$category',
+                                    ),
+                                    category: category,
+                                    affirmations: isRussian
+                                        ? mergeRecordedAffirmations(
+                                            category,
+                                            contentProvider
+                                                .getAffirmationsByCategory(
+                                                  category,
+                                                ),
+                                          )
+                                        : mergeEnglishRecordedAffirmations(
+                                            category,
+                                            contentProvider
+                                                .getAffirmationsByCategory(
+                                                  category,
+                                                ),
+                                          ),
+                                    showAffirmations:
+                                        hasSubscription ||
+                                        freeAffirmationCategoryIds.contains(
+                                          category,
+                                        ),
+                                    showSwipeHint: category == categories.first,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

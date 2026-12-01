@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:asteria_app/core/ui_kit/widgets/lotus_feedback.dart';
 import 'package:asteria_app/core/ui_kit/widgets/lotus_glyph_motion.dart';
 import 'package:asteria_app/core/ui_kit/widgets/lotus_icon_surface.dart';
+import 'package:asteria_app/core/ui_kit/widgets/top_bar_geometry.dart';
 
 import 'package:asteria_app/core/localization/generated/l10n.dart';
 import 'package:asteria_app/core/ui_kit/app_typography.dart';
@@ -875,33 +876,48 @@ class _PlayerHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Column(
               children: AsteriaEntrance.sections([
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    trailingActions == null ? 51 : 92,
-                    12,
-                    trailingActions == null ? 51 : 92,
-                    0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const PlayerClayGlyph(ClayGlyph.spark, 16),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            category.toUpperCase(),
-                            maxLines: 1,
-                            style: AppTypography.h4.copyWith(
-                              color: _headerInk,
-                              shadows: shadow,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final label = category.toUpperCase();
+                    final style = AppTypography.h4.copyWith(
+                      color: _headerInk,
+                      shadows: shadow,
+                    );
+                    const sparkSize = 16.0;
+                    const sparkGap = 7.0;
+                    final inset = trailingActions == null ? 51.0 : 92.0;
+                    final labelWidth = AsteriaTopBarLayout.textSize(
+                      context,
+                      label,
+                      style,
+                    ).width;
+                    final fitsBetweenActions =
+                        labelWidth + sparkSize + sparkGap + 2 * inset <=
+                        constraints.maxWidth;
+                    final gutter = fitsBetweenActions ? inset : 0.0;
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        gutter,
+                        fitsBetweenActions ? 12 : 50,
+                        gutter,
+                        0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const PlayerClayGlyph(ClayGlyph.spark, sparkSize),
+                          const SizedBox(width: sparkGap),
+                          Flexible(
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: style,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 Padding(
                   padding: EdgeInsets.only(

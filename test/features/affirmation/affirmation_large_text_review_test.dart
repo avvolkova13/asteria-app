@@ -2,6 +2,8 @@ import 'package:asteria_app/app/data/models/affirmation/affirmation_model.dart';
 import 'package:asteria_app/core/localization/localization.dart';
 import 'package:asteria_app/core/ui_kit/theme/theme.dart';
 import 'package:asteria_app/core/ui_kit/widgets/lotus_feedback.dart';
+import 'package:asteria_app/features/affirmation/player/affirmation_player_screen.dart';
+import 'package:asteria_app/features/affirmation/player/player_artwork.dart';
 import 'package:asteria_app/features/affirmation/selected_affirmation_player.dart';
 import 'package:asteria_app/features/affirmation/widgets/affirmation_category_widget.dart';
 import 'package:flutter/material.dart';
@@ -9,9 +11,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 
 void main() {
   setUpAll(() async {
+    await Hive.openBox<bool>(
+      'affirmation_player_favorites',
+      bytes: Uint8List(0),
+    );
     for (final font in [
       ('Lora', 'assets/fonts/lora/Lora-VariableFont_wght.ttf'),
       ('Onest', 'assets/fonts/onest/Onest-VariableFont_wght.ttf'),
@@ -19,6 +26,7 @@ void main() {
       await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
     }
   });
+  tearDownAll(Hive.close);
   for (final language in ['ru', 'en']) {
     for (final locked in [false, true]) {
       testWidgets(
@@ -118,6 +126,43 @@ void main() {
               'The short navigation label must not split off its final letters',
         );
         expect(paragraph.didExceedMaxLines, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      'player leaves room for the full-sized $language category at 320 and text x2 with header actions',
+      (tester) async {
+        final category = language == 'ru' ? 'Аффирмации' : 'Affirmations';
+        await pump(
+          tester,
+          language,
+          AffirmationPlayerScreen(
+            showClassicActions: true,
+            session: PracticePlayerSession(
+              id: 'review',
+              title: 'Pause',
+              category: category,
+              metadata: '30 sec',
+              duration: const Duration(seconds: 30),
+              transcript: const [(0, 'Pause')],
+              previewLabel: 'Preview',
+              scene: PracticeScene.lotus,
+            ),
+          ),
+        );
+        final label = find.text(category.toUpperCase());
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        final distance =
+            (paragraph.localToGlobal(const Offset(10, 0)) -
+                    paragraph.localToGlobal(Offset.zero))
+                .distance;
+        expect(distance, closeTo(10, .01));
+        expect(
+          paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: category.length),
+          ),
+          hasLength(1),
+        );
         expect(tester.takeException(), isNull);
       },
     );

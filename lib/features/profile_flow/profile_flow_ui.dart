@@ -101,6 +101,12 @@ class ProfileFlowHeader extends StatelessWidget {
     final monetization = MonetizationProvider.maybeOf(context);
     final hasPro = monetization?.effectivePro ?? false;
     final balance = monetization?.balance ?? 0;
+    final titleStyle = context.textTheme.inversePlayfairSemiBold17;
+    final balanceWidth =
+        AsteriaTopBarLayout.textSize(context, '$balance', titleStyle).width +
+        16;
+    final balancePill = _BalancePill(balance: balance);
+    final proPill = ProfileProPill(isActive: hasPro);
 
     final back = Semantics(
       button: true,
@@ -120,9 +126,14 @@ class ProfileFlowHeader extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) {
+        final titleWidth = AsteriaTopBarLayout.textSize(
+          context,
+          title,
+          titleStyle,
+        ).width;
         final separateTitle =
-            constraints.maxWidth <
-            MediaQuery.textScalerOf(context).scale(17) * 13;
+            titleWidth + balanceWidth + 76 + 16 + (canPop ? 50 : 0) >
+            constraints.maxWidth;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -133,20 +144,29 @@ class ProfileFlowHeader extends StatelessWidget {
                   if (canPop) back,
                   if (canPop && !separateTitle) const SizedBox(width: 6),
                   if (separateTitle)
-                    const Spacer()
-                  else
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [balancePill, proPill],
+                      ),
+                    )
+                  else ...[
                     Expanded(
                       child: Text(
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.textTheme.inversePlayfairSemiBold17,
+                        style: titleStyle,
                       ),
                     ),
-                  const SizedBox(width: 6),
-                  _BalancePill(balance: balance),
-                  const SizedBox(width: 10),
-                  ProfileProPill(isActive: hasPro),
+                    const SizedBox(width: 6),
+                    balancePill,
+                    const SizedBox(width: 10),
+                    proPill,
+                  ],
                 ],
               ),
             ),
@@ -156,7 +176,7 @@ class ProfileFlowHeader extends StatelessWidget {
                 title,
                 style: showTitleLarge
                     ? context.textTheme.inversePlayfairSemiBold32
-                    : context.textTheme.inversePlayfairSemiBold17,
+                    : titleStyle,
               ),
             ],
           ],
@@ -331,10 +351,12 @@ class _BalancePill extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          '$balance',
-          style: context.textTheme.inversePlayfairSemiBold17.copyWith(
-            height: 1,
+        Flexible(
+          child: Text(
+            '$balance',
+            style: context.textTheme.inversePlayfairSemiBold17.copyWith(
+              height: 1,
+            ),
           ),
         ),
         const SizedBox(width: 3),

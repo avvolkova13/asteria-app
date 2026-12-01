@@ -39,86 +39,84 @@ class NotEnoughStarsPurchaseContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return AbsorbPointer(
       absorbing: isBusy,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 16),
-          Container(
-            height: 4,
-            width: 64,
-            decoration: BoxDecoration(
-              color: ModalGlassTokens.grabber,
-              borderRadius: BorderRadius.circular(8),
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 16),
+            Container(
+              height: 4,
+              width: 64,
+              decoration: BoxDecoration(
+                color: ModalGlassTokens.grabber,
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Flexible(
-            child: SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: AsteriaEntrance.sections([
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _TitleRow(),
+            const SizedBox(height: 16),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: AsteriaEntrance.sections([
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _TitleRow(),
+                ),
+                const SizedBox(height: 16),
+                Padding(
+                  // The Figma description is 363px wide in a 390px sheet.
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    description ?? context.l10n.purchaseNotEnoughGeneric,
+                    style: AppTypography.h3.copyWith(
+                      color: AppColors.textInverse,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _BalanceRow(
+                    balance: balance,
+                    requiredAmount: requiredAmount,
+                  ),
+                ),
+                if (errorMessage != null) ...[
                   const SizedBox(height: 16),
                   Padding(
-                    // The Figma description is 363px wide in a 390px sheet.
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      description ?? context.l10n.purchaseNotEnoughGeneric,
-                      style: AppTypography.h3.copyWith(
-                        color: AppColors.textInverse,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _BalanceRow(
-                      balance: balance,
-                      requiredAmount: requiredAmount,
-                    ),
-                  ),
-                  if (errorMessage != null) ...[
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          errorMessage!,
-                          key: const ValueKey('purchase-inline-error'),
-                          textAlign: TextAlign.center,
-                          style: context.textTheme.inverseUrbanistRegular16,
-                        ),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        errorMessage!,
+                        key: const ValueKey('purchase-inline-error'),
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.inverseUrbanistRegular16,
                       ),
                     ),
-                  ],
-                ]),
-              ),
+                  ),
+                ],
+              ]),
             ),
-          ),
-          if (onSubscribe != null) ...[
-            const SizedBox(height: 16),
+            if (onSubscribe != null) ...[
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _PurchaseActionButton.primary(
+                  text: context.l10n.openSubscription,
+                  onPressed: onSubscribe!,
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _PurchaseActionButton.primary(
-                text: context.l10n.openSubscription,
-                onPressed: onSubscribe!,
-              ),
+              child: _ButtonsRow(onCancel: onCancel, onBuyStars: onBuyStars),
             ),
+            const SizedBox(height: 24),
           ],
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _ButtonsRow(onCancel: onCancel, onBuyStars: onBuyStars),
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }
@@ -204,38 +202,33 @@ class _AmountLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '$label ',
-                  style: AppTypography.text1.copyWith(
-                    color: AppColors.textInverse,
-                  ),
-                ),
-                TextSpan(
-                  text: '$amount',
-                  style: AppTypography.text1SemiBold.copyWith(
-                    color: AppColors.textInverse,
-                  ),
-                ),
-              ],
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label ',
+            style: AppTypography.text1.copyWith(color: AppColors.textInverse),
+          ),
+          TextSpan(
+            text: '$amount\u2060',
+            style: AppTypography.text1SemiBold.copyWith(
+              color: AppColors.textInverse,
             ),
           ),
-        ),
-        const SizedBox(width: 4),
-        LotusRasterIcon(
-          'assets/icons/star_coin_icon.png',
-          width: 19,
-          height: 29,
-          fit: BoxFit.contain,
-        ),
-      ],
+          const WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: 4),
+              child: LotusRasterIcon(
+                'assets/icons/star_coin_icon.png',
+                width: 19,
+                height: 19,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

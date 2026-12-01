@@ -35,6 +35,67 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('focused email code stays visible above the Android keyboard', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewInsets);
+    final users = _FakeUserRepository();
+    final cubit = EmailAuthCubit(
+      repository: _FakeEmailAuthRepository(),
+      sessionService: _FakeAuthSessionService(),
+      userRepository: users,
+      userProvider: UserProvider(userRepository: users),
+    );
+    await cubit.requestCode('marina.romanova@example.com');
+    await tester.pumpWidget(
+      BlocProvider<EmailAuthCubit>.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocaleService.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(2),
+              disableAnimations: true,
+            ),
+            child: Theme(
+              data: AppThemeDark.instance.getThemeData(context),
+              child: child!,
+            ),
+          ),
+          home: const EmailCodeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    await tester.tap(field);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+
+    expect(field.hitTestable(), findsOneWidget);
+    expect(tester.getRect(field).bottom, lessThanOrEqualTo(308));
+    await tester.enterText(field, '123');
+    await tester.pump();
+    final digit = find.text('3');
+    expect(digit, findsOneWidget);
+    expect(tester.getRect(digit).bottom, lessThanOrEqualTo(308));
+    expect(tester.takeException(), isNull);
+    await cubit.close();
+  });
+
   testWidgets('router refresh preserves the active email challenge', (
     tester,
   ) async {

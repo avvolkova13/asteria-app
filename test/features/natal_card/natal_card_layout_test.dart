@@ -29,6 +29,30 @@ void main() {
   });
   tearDown(() async => di.reset());
 
+  testWidgets(
+    'a landscape cutout leaves the chart headings and birthplace inside the safe area',
+    (tester) async {
+      await _pumpChart(
+        tester,
+        740,
+        'Описание позиции.',
+        height: 360,
+        padding: const FakeViewPadding(left: 48, right: 24),
+      );
+      final heading = find.text('Общие данные');
+      final birthplace = find.text('Петропавловск-Камчатский');
+      expect(tester.getRect(heading).left, greaterThanOrEqualTo(48));
+      expect(tester.getRect(birthplace).right, lessThanOrEqualTo(716));
+      final houses = find.textContaining('Дома и');
+      await Scrollable.ensureVisible(tester.element(houses), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(houses);
+      await tester.pumpAndSettle();
+      expect(find.text('Сильный 10 дом'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final use24Hour in [false, true]) {
     testWidgets(
       'US birth time follows the system clock setting: 24h=$use24Hour',
@@ -239,11 +263,13 @@ Future<void> _pumpChart(
   bool use24Hour = false,
   bool exactTime = true,
   double textScale = 1,
+  double height = 844,
+  FakeViewPadding padding = const FakeViewPadding(),
 }) async {
-  tester.view.physicalSize = Size(width, 844);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.padding = padding;
+  addTearDown(tester.view.reset);
   final user = _TestUserProvider(
     _user(description, locale.languageCode, exactTime),
   );

@@ -75,6 +75,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     return AuthFlowScaffold(
       tabletFormHeight: 470,
       showBackButton: true,
@@ -171,6 +172,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                                   ignoring: isLoading || isResending,
                                   child: CodeInputWidget(
                                     codeLength: 6,
+                                    keyboardInset: keyboardInset,
                                     isError: error != null,
                                     errorMessage: error,
                                     clearTrigger: cubit.challengeVersion,

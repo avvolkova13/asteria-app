@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:asteria_app/core/localization/generated/l10n.dart';
 import 'package:asteria_app/features/home/presentation/widgets/bottom_tab_bar_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:asteria_app/core/ui_kit/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -191,6 +193,93 @@ void main() {
       },
     );
   }
+
+  testWidgets('compact navigation preserves enlarged labels and actions', (
+    tester,
+  ) async {
+    final loader = FontLoader('Onest')
+      ..addFont(
+        rootBundle.load('assets/fonts/onest/Onest-VariableFont_wght.ttf'),
+      );
+    await loader.load();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final changes = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.delegate.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.3),
+            disableAnimations: true,
+          ),
+          child: child!,
+        ),
+        home: Scaffold(
+          bottomNavigationBar: BottomTabBarWidget(
+            currentIndex: 0,
+            aiAstrologerAsset: 'assets/images/year_animals/horse.webp',
+            onTabChanged: changes.add,
+            onAiAstrologerPressed: () => changes.add(4),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(BottomTabBarWidget)),
+    );
+    final labels = [
+      l10n.navigationToday,
+      l10n.navigationCalendar,
+      l10n.navPractices,
+      l10n.navigationReadings,
+    ];
+    expect(find.byType(RawMagnifier), findsNothing);
+    expect(
+      tester.getTopLeft(find.text(labels[0])).dy,
+      lessThan(tester.getTopLeft(find.text(labels[2])).dy),
+    );
+    final bar = tester.getRect(find.byType(BottomTabBarWidget));
+    for (final label in labels) {
+      final text = find.text(label);
+      final rect = tester.getRect(text);
+      final paragraph = tester.renderObject<RenderParagraph>(text);
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: label.length),
+      );
+      expect(boxes.map((box) => box.top).toSet(), hasLength(1), reason: label);
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+      expect(rect.height, greaterThanOrEqualTo(13), reason: label);
+      expect(rect.top, greaterThanOrEqualTo(bar.top), reason: label);
+      expect(rect.bottom, lessThanOrEqualTo(bar.bottom), reason: label);
+      await tester.tap(find.bySemanticsLabel(label));
+    }
+    await tester.tap(find.bySemanticsLabel(l10n.anakraTitle));
+    expect(changes, [0, 1, 2, 3, 4]);
+
+    tester.view.physicalSize = const Size(1200, 800);
+    await tester.pumpAndSettle();
+    expect(find.byType(RawMagnifier), findsOneWidget);
+    expect(
+      tester.getCenter(find.text(labels[0])).dy,
+      closeTo(tester.getCenter(find.text(labels[2])).dy, 1),
+    );
+    expect(tester.getTopLeft(find.text(labels[0])).dx, greaterThan(280));
+    expect(
+      tester.getTopRight(find.bySemanticsLabel(l10n.anakraTitle)).dx,
+      lessThan(920),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   test('retired feature implementations and entry points are absent', () {
     expect(Directory('lib/features/social').existsSync(), isFalse);

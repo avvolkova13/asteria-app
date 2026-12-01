@@ -317,19 +317,16 @@ class _TourFrame extends StatelessWidget {
           );
         }
         final wide = bounds.maxWidth > bounds.maxHeight;
-        return SizedBox.expand(
+        return Center(
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: wide ? 40 : 32,
               vertical: 20,
             ),
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: SizedBox(
-                width: wide ? 850 : 480,
-                height: wide ? 610 : 640,
-                child: child,
-              ),
+            child: SizedBox(
+              width: wide ? 850 : 480,
+              height: wide ? 610 : 640,
+              child: child,
             ),
           ),
         );
